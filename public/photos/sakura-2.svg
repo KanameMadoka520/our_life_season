@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#eaf3e6"/>
+      <stop offset="1" stop-color="#c4dcc0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <g fill="#f2c9d4"><ellipse cx="0" cy="0" rx="7" ry="4.5" transform="rotate(0 0 0)" opacity="0.45"/><ellipse cx="89" cy="53" rx="7" ry="4.5" transform="rotate(37 89 53)" opacity="0.64"/><ellipse cx="178" cy="106" rx="7" ry="4.5" transform="rotate(74 178 106)" opacity="0.8300000000000001"/><ellipse cx="267" cy="159" rx="7" ry="4.5" transform="rotate(111 267 159)" opacity="0.5700000000000001"/><ellipse cx="356" cy="212" rx="7" ry="4.5" transform="rotate(148 356 212)" opacity="0.76"/><ellipse cx="445" cy="265" rx="7" ry="4.5" transform="rotate(5 445 265)" opacity="0.5"/><ellipse cx="534" cy="318" rx="7" ry="4.5" transform="rotate(42 534 318)" opacity="0.69"/><ellipse cx="623" cy="371" rx="7" ry="4.5" transform="rotate(79 623 371)" opacity="0.88"/><ellipse cx="712" cy="424" rx="7" ry="4.5" transform="rotate(116 712 424)" opacity="0.62"/><ellipse cx="1" cy="27" rx="7" ry="4.5" transform="rotate(153 1 27)" opacity="0.81"/><ellipse cx="90" cy="80" rx="7" ry="4.5" transform="rotate(10 90 80)" opacity="0.55"/><ellipse cx="179" cy="133" rx="7" ry="4.5" transform="rotate(47 179 133)" opacity="0.74"/><ellipse cx="268" cy="186" rx="7" ry="4.5" transform="rotate(84 268 186)" opacity="0.48"/><ellipse cx="357" cy="239" rx="7" ry="4.5" transform="rotate(121 357 239)" opacity="0.67"/><ellipse cx="446" cy="292" rx="7" ry="4.5" transform="rotate(158 446 292)" opacity="0.86"/><ellipse cx="535" cy="345" rx="7" ry="4.5" transform="rotate(15 535 345)" opacity="0.6"/></g>
+      <path d="M0 468 Q 400 432 800 480 V600 H0 Z" fill="#7d9679" opacity="0.5"/>
+  <text x="772" y="574" text-anchor="end" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="26" fill="#4c6b52" opacity="0.75" letter-spacing="4">花信</text>
+</svg>

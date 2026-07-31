@@ -1,0 +1,78 @@
+import { useMemo, useState } from 'react'
+import BgmPlayer from './components/BgmPlayer'
+import FilterBar from './components/FilterBar'
+import Footer from './components/Footer'
+import Header from './components/Header'
+import Timeline from './components/Timeline'
+import EditorLauncher from './editor/EditorLauncher'
+import ParticleCanvas from './fx/ParticleCanvas'
+import SkyJourney from './fx/SkyJourney'
+import GalleryView from './views/GalleryView'
+import IndexView from './views/IndexView'
+import ViewSwitcher from './views/ViewSwitcher'
+import { useViewMode } from './views/viewMode'
+import rawMoments from './data/moments.json'
+import type { Moment } from './types/moment'
+import type { MomentFilters } from './utils/filters'
+import { EMPTY_FILTERS, applyFilters, deriveFilterOptions, isFiltering, sortByDateDesc } from './utils/filters'
+import { synthesizeStressMoments } from './utils/stress'
+
+/** 初始数据：DEV 下 ?stress=800 可合成压测数据（生产永远读静态 JSON） */
+function initialMoments(): Moment[] {
+  const base = rawMoments as Moment[]
+  if (import.meta.env.DEV) {
+    const n = Number(new URLSearchParams(window.location.search).get('stress'))
+    if (Number.isFinite(n) && n > base.length) return synthesizeStressMoments(base, n)
+  }
+  return base
+}
+
+export default function App() {
+  // 数据状态化：dev 编辑器保存成功后同步这里（生产只读静态 JSON）
+  const [moments, setMoments] = useState<Moment[]>(initialMoments)
+  const [filters, setFilters] = useState<MomentFilters>(EMPTY_FILTERS)
+  const [view, setView] = useViewMode()
+
+  const sorted = useMemo(() => sortByDateDesc(moments), [moments])
+  const options = useMemo(() => deriveFilterOptions(sorted), [sorted])
+  const visible = useMemo(() => applyFilters(sorted, filters), [sorted, filters])
+
+  // 展品编号：按日期升序编 No.001…，筛选不改号（编号属于整条时间线）
+  const numbers = useMemo(() => {
+    const asc = [...moments].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
+    return new Map(asc.map((m, i) => [m.id, i + 1]))
+  }, [moments])
+
+  return (
+    <div className="relative min-h-screen">
+      <SkyJourney />
+      <ParticleCanvas />
+      <Header />
+      {/* 入展过渡带：叠进 Hero 底部的暖雾桥 + 贝壳挂饰，消灭首屏截断线 */}
+      <div className="enter-band" aria-hidden="true">
+        <div className="enter-mist" />
+        <div className="garland-divider" />
+      </div>
+      <main>
+        <div className="enter-wash">
+          <FilterBar
+            subjects={options.subjects}
+            authors={options.authors}
+            types={options.types}
+            filters={filters}
+            onChange={setFilters}
+          />
+          <div className="sticky top-3 z-30 mx-auto mb-8 max-w-6xl px-4 sm:px-6">
+            <ViewSwitcher mode={view} onChange={setView} count={visible.length} />
+          </div>
+        </div>
+        {view === 'immersive' && <Timeline moments={visible} filtering={isFiltering(filters)} numbers={numbers} />}
+        {view === 'gallery' && <GalleryView moments={visible} numbers={numbers} />}
+        {view === 'index' && <IndexView moments={visible} numbers={numbers} />}
+      </main>
+      <Footer />
+      <BgmPlayer />
+      {import.meta.env.DEV && <EditorLauncher moments={moments} onSaved={setMoments} />}
+    </div>
+  )
+}

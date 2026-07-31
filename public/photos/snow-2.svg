@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#dfe8f2"/>
+      <stop offset="1" stop-color="#aebfd8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect x="240" y="132" width="320" height="300" rx="6" fill="#f5f8fc" opacity="0.35"/>
+      <line x1="400" y1="132" x2="400" y2="432" stroke="#f5f8fc" stroke-width="3" opacity="0.6"/>
+      <line x1="240" y1="282" x2="560" y2="282" stroke="#f5f8fc" stroke-width="3" opacity="0.6"/>
+      <circle cx="336" cy="216" r="36" fill="#f5f8fc" opacity="0.8"/>
+  <text x="772" y="574" text-anchor="end" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="26" fill="#4a5b74" opacity="0.75" letter-spacing="4">窗霜</text>
+</svg>

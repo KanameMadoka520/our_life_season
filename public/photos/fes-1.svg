@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fdf0d3"/>
+      <stop offset="1" stop-color="#f5c97b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="252" r="104" fill="#e88f6a" opacity="0.9"/>
+      <rect x="368" y="162" width="64" height="18" rx="2" fill="#e88f6a"/>
+      <path d="M0 450 Q 400 408.00000000000006 800 456 V600 H0 Z" fill="#8a5a33" opacity="0.55"/>
+      <circle cx="176" cy="360" r="40" fill="#e88f6a" opacity="0.6"/>
+      <circle cx="640" cy="396" r="32" fill="#e88f6a" opacity="0.5"/>
+  <text x="772" y="574" text-anchor="end" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="26" fill="#7a4f28" opacity="0.75" letter-spacing="4">海灯</text>
+</svg>

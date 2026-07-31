@@ -1,0 +1,2394 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", "Noto Serif SC", "Songti SC", serif;
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  /* 纸面与墨色 */
+  --color-paper: #faf7f1;
+  --color-paper-warm: #f4efe6;
+  --color-ink: #3a3630;
+  --color-ink-soft: #7d766b;
+  --color-thread: #d8cfc0;
+
+  /* 四季点缀（极淡，只作强调） */
+  --color-spring: #7fae8b;
+  --color-summer: #dfa43c;
+  --color-autumn: #c47a4d;
+  --color-winter: #7d9cbd;
+
+  /* 酸橙 PV 参考色（references/arknights-lime-pv，学 token 不贴图） */
+  --color-lime-sky: #a8d4e8; /* 薄荷天蓝：夏日天空 */
+  --color-lime-mint: #7ec8b0; /* UI 薄荷 */
+  --color-lime-sun: #f5e6c8; /* 公路金光 */
+  --color-lime-coral: #c84a3a; /* 吉普橘红 */
+  --color-star-cyan: #7ec8e3; /* 贴纸星·青 */
+  --color-star-orange: #e89b5c; /* 贴纸星·橘 */
+  --color-kraft: #d4c4a0; /* 牛皮纸 */
+  --color-peach: #fdf1e3; /* 桃白过曝光晕 */
+
+  --shadow-photo: 0 1px 2px rgb(58 54 48 / 0.08), 0 6px 18px rgb(58 54 48 / 0.14);
+  --shadow-photo-lift: 0 4px 8px rgb(58 54 48 / 0.12), 0 16px 36px rgb(58 54 48 / 0.22);
+
+  --ease-silk: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: #a8d4e8; /* 旅程顶端的天蓝，overscroll 也延续 */
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgb(223 164 60 / 0.25);
+}
+
+/* ========== B1. 全局氛围层：纸面颗粒（天空旅程渐变见 .sky-journey） ========== */
+
+body::after {
+  /* 纸面颗粒 */
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(58 54 48 / 0.035) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* ========== B2. 时间线丝线 & 串珠 ========== */
+
+.thread-silk {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(223 164 60 / 0.55) 6%,
+    rgb(205 189 159 / 0.8) 30%,
+    rgb(126 200 227 / 0.65) 62%,
+    rgb(126 200 227 / 0.85) 88%,
+    transparent
+  );
+  box-shadow: 0 0 12px rgb(126 200 227 / 0.3);
+}
+
+/* 顺着串线往下跑的光点（萤火） */
+.thread-pulse {
+  position: absolute;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff, rgb(126 200 227 / 0.9) 45%, transparent 78%);
+  box-shadow: 0 0 10px 3px rgb(126 200 227 / 0.45);
+  opacity: 0;
+  animation: thread-run 9.6s linear infinite;
+}
+@keyframes thread-run {
+  0% {
+    top: -1.5%;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    top: 101.5%;
+    opacity: 0;
+  }
+}
+
+.bead {
+  position: absolute;
+  height: 11px;
+  width: 11px;
+  border-radius: 9999px;
+  background: var(--accent, #a89f92);
+  box-shadow:
+    0 0 0 3.5px rgb(255 255 255 / 0.82),
+    0 0 14px 3px color-mix(in srgb, var(--accent, #a89f92) 60%, transparent);
+}
+.bead::after {
+  /* 克制的呼吸光晕 */
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--accent, #a89f92) 55%, transparent);
+  animation: bead-breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes bead-breathe {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.7;
+  }
+}
+
+/* ========== B3. 展览卡片底盘（展签 + 展柜） ========== */
+
+.exhibit {
+  --accent: #a89f92;
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 1.4rem 1.5rem;
+  background: linear-gradient(180deg, #fdfbf7, #f9f5ec);
+  border: 1px solid rgb(216 207 192 / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 2px 6px rgb(58 54 48 / 0.05),
+    0 20px 44px -20px rgb(58 54 48 / 0.2);
+  transition:
+    transform 0.4s var(--ease-silk),
+    box-shadow 0.4s var(--ease-silk),
+    border-color 0.4s var(--ease-silk);
+}
+@media (min-width: 640px) {
+  .exhibit {
+    padding: 1.7rem 1.9rem;
+  }
+}
+.exhibit:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 45%, rgb(216 207 192 / 0.75));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 4px 10px rgb(58 54 48 / 0.06),
+    0 28px 56px -22px color-mix(in srgb, var(--accent) 30%, rgb(58 54 48 / 0.28));
+}
+
+/* 题材徽章 */
+.subject-badge {
+  border-radius: 9999px;
+  padding: 2px 10px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--color-paper-warm));
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  color: color-mix(in srgb, var(--accent) 70%, var(--color-ink));
+}
+
+/* ========== B4. 类型皮肤装饰 ========== */
+
+/* --- music-vinyl：黑胶 --- */
+.vinyl-disc {
+  width: 76px;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: repeating-radial-gradient(circle at center, #241f1a 0 1.5px, #36302a 1.5px 3px);
+  box-shadow:
+    0 4px 12px rgb(58 54 48 / 0.3),
+    inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  position: relative;
+  transition: transform 0.6s var(--ease-silk);
+}
+.vinyl-disc::before {
+  /* 唱片标签 */
+  content: "";
+  position: absolute;
+  inset: 31%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 85%, #fff) 0%, var(--accent) 100%);
+}
+.vinyl-disc::after {
+  /* 轴孔 */
+  content: "";
+  position: absolute;
+  inset: 46.5%;
+  border-radius: 9999px;
+  background: var(--color-paper);
+}
+.exhibit:hover .vinyl-disc {
+  animation: vinyl-spin 7s linear infinite;
+}
+@keyframes vinyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 曲目信息条 */
+.track-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-block: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  padding-block: 7px;
+  font-size: 13px;
+  color: var(--color-ink-soft);
+}
+.track-note {
+  color: var(--accent);
+  font-size: 15px;
+}
+
+/* --- music-sheet：五线谱 --- */
+.staff-lines {
+  height: 30px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 5px,
+    color-mix(in srgb, var(--accent) 45%, transparent) 5px 6px
+  );
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  opacity: 0.65;
+}
+
+/* --- game-poster：EVENT 缎带 + 题区细规线 --- */
+.ribbon-event {
+  position: absolute;
+  top: 16px;
+  right: -36px;
+  transform: rotate(45deg);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 92%, #fff), var(--accent));
+  color: #fffaf0;
+  padding: 3px 42px;
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  font-weight: 500;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.poster-rule {
+  height: 5px;
+  background:
+    linear-gradient(to right, var(--accent), transparent 65%) left / 100% 1px no-repeat,
+    linear-gradient(to right, color-mix(in srgb, var(--accent) 55%, transparent), transparent 40%)
+      left bottom / 100% 1px no-repeat;
+}
+
+/* --- mv-cinema：宽银幕字幕板 --- */
+.cinema-plate {
+  position: relative;
+  margin: -0.4rem -0.6rem 0;
+  padding: 26px 22px 24px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #26221c, #1b1813);
+  color: #f2ecdf;
+  text-align: center;
+}
+.cinema-plate::before,
+.cinema-plate::after {
+  /* letterbox 黑条 */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: #0e0c09;
+}
+.cinema-plate::before {
+  top: 0;
+  border-radius: 12px 12px 0 0;
+}
+.cinema-plate::after {
+  bottom: 0;
+  border-radius: 0 0 12px 12px;
+}
+.cinema-plate .moment-title {
+  color: #f6f1e4;
+  text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.cinema-sub {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: rgb(242 236 223 / 0.45);
+}
+.skin-mv-cinema.exhibit {
+  /* 字幕板之后的内容留点呼吸 */
+  padding-top: 1.5rem;
+}
+
+/* --- film-reel：胶片齿孔 --- */
+.film-sprocket {
+  width: 16px;
+  border-radius: 3px;
+  background-color: #221e18;
+  background-image: radial-gradient(circle, var(--color-paper) 2.6px, transparent 3.2px);
+  background-size: 16px 18px;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+/* --- letter：邮票 --- */
+.letter-stamp {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 6px 9px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-style: italic;
+  color: color-mix(in srgb, var(--accent) 80%, var(--color-ink));
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline: 3px dashed rgb(255 255 255 / 0.9);
+  outline-offset: -4px;
+  background: color-mix(in srgb, var(--accent) 10%, #fff);
+  transform: rotate(4deg);
+}
+
+/* --- 内嵌播放壳 --- */
+.embed-shell {
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgb(216 207 192 / 0.7);
+  background: rgb(255 255 255 / 0.7);
+}
+
+/* ========== BGM 开关：音符轻轻摇摆 ========== */
+
+.bgm-note {
+  color: var(--color-summer);
+  display: inline-block;
+}
+.bgm-note-on {
+  animation: bgm-bob 2.2s ease-in-out infinite;
+}
+@keyframes bgm-bob {
+  0%,
+  100% {
+    transform: rotate(-8deg) translateY(0);
+  }
+  50% {
+    transform: rotate(8deg) translateY(-2px);
+  }
+}
+
+/* ========== 内容积木（modules） ========== */
+
+.module-quote {
+  margin-top: 14px;
+  border-left: 2px solid var(--accent);
+  padding: 2px 0 2px 14px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.8;
+  color: color-mix(in srgb, var(--accent) 45%, var(--color-ink));
+}
+.module-quote cite {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-style: normal;
+  color: var(--color-ink-soft);
+}
+
+.audio-note {
+  margin-top: 14px;
+  display: flex;
+  gap: 10px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--color-paper-warm));
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.audio-note-icon {
+  color: var(--accent);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.module-divider {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-ink-soft);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+}
+.module-divider::before,
+.module-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: rgb(216 207 192 / 0.8);
+}
+
+/* ========== B5. 相框：亚麻展台 + 相纸层次 ========== */
+
+.photo-frame {
+  /* 亚麻台布纹理 */
+  background-color: color-mix(in srgb, var(--accent) 5%, var(--color-paper-warm));
+  background-image:
+    repeating-linear-gradient(0deg, rgb(58 54 48 / 0.025) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgb(58 54 48 / 0.025) 0 1px, transparent 1px 4px);
+  box-shadow: inset 0 1px 6px rgb(58 54 48 / 0.06);
+}
+
+.photo-drag {
+  touch-action: none;
+  cursor: grab;
+  transition:
+    box-shadow 0.22s var(--ease-silk),
+    scale 0.22s var(--ease-silk);
+}
+.photo-drag:hover {
+  scale: 1.04;
+  box-shadow: var(--shadow-photo-lift);
+}
+.photo-drag:active {
+  cursor: grabbing;
+}
+
+/* ========== 版式修饰（layout 字段） ========== */
+
+.layout-compact.exhibit {
+  padding: 1.1rem 1.3rem;
+}
+.layout-compact .photo-frame {
+  height: 12rem;
+}
+.layout-hero-media .photo-frame,
+.layout-media-first .photo-frame {
+  height: 20rem;
+}
+@media (min-width: 640px) {
+  .layout-hero-media .photo-frame,
+  .layout-media-first .photo-frame {
+    height: 24rem;
+  }
+}
+
+/* ========== 滚动进场 ========== */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px) rotate(0.5deg) scale(0.985);
+  filter: blur(5px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s var(--ease-silk),
+    filter 0.8s ease;
+}
+.reveal-in {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+/* ========== B6. reduced-motion：关闭非必要动画 ========== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ==================================================================
+   第 3 轮 · 酸橙 PV 气质注入（references/arknights-lime-pv/design-keyframes）
+   学色彩 / 构图 / 字效 / 组件节奏；不贴官方立绘。
+   各模块绑定不同帧气质：00 背景 · 01 相框 · 02 Hero/金句 ·
+   03/06 筛选徽章 · 04 游戏展签 · 07 空状态与光。
+   ================================================================== */
+
+/* ---------- 02/06 · 贴纸星（白填充 + 彩描边，像贴在纸上的星） ---------- */
+
+.sticker-star {
+  filter: drop-shadow(0 1px 1.5px rgb(58 54 48 / 0.2));
+  flex: none;
+}
+.star-bob {
+  animation: star-bob 4.6s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes star-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(5deg);
+  }
+}
+
+/* Hero 金句两侧的小星 */
+.hero-quote-star {
+  display: inline-block;
+  padding-inline: 0.55em;
+  font-size: 0.55em;
+  vertical-align: 0.35em;
+  color: var(--color-star-orange);
+  animation: star-pop 3.2s ease-in-out infinite;
+}
+.hero-quote-star:last-child {
+  color: var(--color-star-cyan);
+  animation-delay: -1.6s;
+}
+@keyframes star-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+}
+
+/* 居中金句（金句字效 02：quote module 变体 / customCss 可复用） */
+.quote-stars {
+  position: relative;
+  margin-top: 16px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.9;
+  color: color-mix(in srgb, var(--accent, #a89f92) 55%, var(--color-ink));
+}
+.quote-stars::before,
+.quote-stars::after {
+  content: "✦";
+  display: block;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1;
+}
+.quote-stars::before {
+  margin-bottom: 6px;
+  color: var(--color-star-cyan);
+}
+.quote-stars::after {
+  margin-top: 6px;
+  color: var(--color-star-orange);
+}
+
+/* ---------- 03/06 · 筛选徽章（路牌贴纸 chip） ---------- */
+
+.filter-chip {
+  border-radius: 9999px;
+  padding: 3px 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  background: rgb(255 255 255 / 0.92);
+  border: 1.5px solid color-mix(in srgb, var(--chip-tone, #7d766b) 62%, #fff);
+  color: color-mix(in srgb, var(--chip-tone, #7d766b) 62%, var(--color-ink));
+  box-shadow: 0 1px 3px rgb(58 54 48 / 0.08);
+  transition:
+    transform 0.25s var(--ease-silk),
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.25s var(--ease-silk);
+}
+/* 贴纸感：交替微旋转，像随手贴上墙 */
+.filter-chip:nth-child(odd) {
+  transform: rotate(-0.8deg);
+}
+.filter-chip:nth-child(even) {
+  transform: rotate(0.8deg);
+}
+.filter-chip:hover {
+  transform: rotate(0deg) translateY(-1.5px);
+  box-shadow: 0 4px 10px rgb(58 54 48 / 0.12);
+}
+.filter-chip[data-active="true"] {
+  background: var(--chip-tone, var(--color-ink));
+  border-color: var(--chip-tone, var(--color-ink));
+  color: #fffaf0;
+  transform: rotate(0deg);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--chip-tone, #3a3630) 40%, transparent);
+}
+.filter-chip[data-active="true"]::before {
+  content: "✦ ";
+  font-size: 10px;
+}
+/* 清空筛选：虚线小路牌 */
+.filter-clear {
+  margin-left: 4px;
+  border-radius: 6px;
+  border: 1.5px dashed color-mix(in srgb, var(--color-lime-coral) 55%, #fff);
+  padding: 2px 10px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--color-lime-coral) 80%, var(--color-ink));
+  background: rgb(255 255 255 / 0.6);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.filter-clear:hover {
+  background: var(--color-lime-coral);
+  border-color: var(--color-lime-coral);
+  color: #fffaf0;
+}
+
+/* ---------- 04 · 游戏展签 chrome（GamePosterSkin） ---------- */
+
+/* (*Memory) 黑底小标签：学 operator card 的 (*New Operator)，在题区上方 */
+.memory-tag {
+  display: inline-block;
+  margin-bottom: 7px;
+  transform: rotate(-1.6deg);
+  border-radius: 3px;
+  background: #26221c;
+  padding: 2px 9px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--color-lime-sun);
+  box-shadow: 0 2px 6px rgb(58 54 48 / 0.25);
+}
+/* 底部色块信息条：学展签的 CV 条——换成我们的署名与题材徽章 */
+.poster-foot {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 11px;
+  color: #fffdf6;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--accent) 88%, var(--color-lime-sun)),
+    color-mix(in srgb, var(--accent) 68%, var(--color-lime-sun))
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 3px 10px -4px color-mix(in srgb, var(--accent) 55%, transparent);
+  text-shadow: 0 1px 2px rgb(58 54 48 / 0.18);
+}
+.poster-foot .subject-badge {
+  background: rgb(255 255 255 / 0.18);
+  border-color: rgb(255 255 255 / 0.4);
+  color: #fffdf6;
+  text-shadow: none;
+}
+.poster-foot .poster-foot-by {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+/* ---------- 01 · 相框和纸胶带角贴（贴在台布上的两条胶带） ---------- */
+
+.photo-frame::before,
+.photo-frame::after {
+  content: "";
+  position: absolute;
+  z-index: 50;
+  width: 88px;
+  height: 24px;
+  pointer-events: none;
+  border-radius: 1px;
+  box-shadow: 0 1px 3px rgb(58 54 48 / 0.1);
+  opacity: 0.85;
+}
+.photo-frame::before {
+  top: 8px;
+  left: 14px;
+  transform: rotate(-4deg);
+  background: repeating-linear-gradient(
+    45deg,
+    rgb(126 200 227 / 0.3) 0 7px,
+    rgb(253 241 227 / 0.42) 7px 14px
+  );
+}
+.photo-frame::after {
+  right: 16px;
+  bottom: 8px;
+  transform: rotate(3deg);
+  background: repeating-linear-gradient(
+    45deg,
+    rgb(232 155 92 / 0.28) 0 7px,
+    rgb(253 241 227 / 0.42) 7px 14px
+  );
+}
+
+/* ---------- 02/07 · 音乐皮肤的小星（行尾描边星） ---------- */
+
+.track-meta::after {
+  content: "✦";
+  margin-left: auto;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--accent) 75%, #fff);
+}
+
+/* ---------- 07 · 空状态：桃白光晕画布 + 漂浮贴纸星 ---------- */
+
+.empty-glow {
+  position: relative;
+  margin-inline: auto;
+  max-width: 34rem;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 4.2rem 2rem 3.6rem;
+  text-align: center;
+  background:
+    radial-gradient(62% 56% at 50% 28%, rgb(253 241 227 / 0.95), transparent 76%),
+    radial-gradient(46% 42% at 80% 70%, rgb(168 212 232 / 0.34), transparent 72%),
+    radial-gradient(42% 38% at 18% 74%, rgb(245 230 200 / 0.55), transparent 72%),
+    var(--color-paper-warm);
+  border: 1px solid rgb(216 207 192 / 0.6);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 18px 40px -22px rgb(58 54 48 / 0.25);
+}
+.empty-star {
+  position: absolute;
+  animation: star-bob 5.2s ease-in-out var(--delay, 0s) infinite;
+}
+
+/* ---------- 07 · Lightbox 暖光遮罩 ---------- */
+
+.lightbox-scrim {
+  background:
+    radial-gradient(72% 60% at 50% 40%, rgb(253 241 227 / 0.16), transparent 72%),
+    rgb(58 54 48 / 0.55);
+}
+
+/* ==================================================================
+   第 4 轮 · 「从夏日海岸走进星夜沙滩」
+   整页是一条垂直光线旅程：天蓝 → 金光 → 桃暮 → 暮紫 → 星夜。
+   Hero 是 100vh 电影场景；粒子画布全页漂浮；串线有光点奔跑。
+   ================================================================== */
+
+/* ---------- 天空旅程背景（与文档等高）+ 星野 ---------- */
+
+.sky-journey {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #a8d4e8 0%,
+    #d8ecf0 5%,
+    #f2e5c8 9.5%,
+    #f5e6c8 20%,
+    #f9e0c9 30%,
+    #e5c3c6 42%,
+    #b3a2cc 54%,
+    #6f7aa8 66%,
+    #3d4a76 78%,
+    #252e52 89%,
+    #181f3d 100%
+  );
+}
+.sky-star {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0.2;
+  animation: sky-twinkle 3s ease-in-out infinite;
+}
+@keyframes sky-twinkle {
+  0%,
+  100% {
+    opacity: 0.14;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.15);
+  }
+}
+
+/* ---------- 粒子画布（光尘 + 流星） ---------- */
+
+.particle-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* ---------- Hero 电影场景 ---------- */
+
+.hero-scene {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  overflow: hidden;
+  padding: 6rem 1.5rem 8rem;
+}
+/* 太阳方向暖光 + 底部桃色地平线光 */
+.hero-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 38% at 80% 14%, rgb(255 246 220 / 0.85), transparent 70%),
+    radial-gradient(74% 30% at 50% 108%, rgb(249 206 166 / 0.5), transparent 72%);
+}
+/* 中心聚焦柔光，托住标题 */
+.hero-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(52% 42% at 50% 46%, rgb(255 255 255 / 0.32), transparent 70%);
+}
+
+/* 太阳神光：缓慢旋转的光束轮盘 */
+.hero-rays {
+  position: absolute;
+  top: 8%;
+  right: 6%;
+  width: 112vmin;
+  height: 112vmin;
+  transform: translate(38%, -38%);
+  border-radius: 9999px;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg, rgb(255 250 230 / 0.16) 8deg, transparent 16deg,
+    rgb(255 250 230 / 0.1) 24deg, transparent 34deg,
+    rgb(255 250 230 / 0.16) 44deg, transparent 52deg,
+    rgb(255 250 230 / 0.09) 62deg, transparent 72deg,
+    rgb(255 250 230 / 0.15) 84deg, transparent 92deg,
+    rgb(255 250 230 / 0.1) 104deg, transparent 116deg,
+    rgb(255 250 230 / 0.14) 128deg, transparent 140deg,
+    rgb(255 250 230 / 0.09) 154deg, transparent 168deg,
+    rgb(255 250 230 / 0.13) 182deg, transparent 196deg,
+    rgb(255 250 230 / 0.1) 210deg, transparent 226deg,
+    rgb(255 250 230 / 0.14) 240deg, transparent 252deg,
+    rgb(255 250 230 / 0.09) 266deg, transparent 280deg,
+    rgb(255 250 230 / 0.13) 294deg, transparent 308deg,
+    rgb(255 250 230 / 0.1) 322deg, transparent 336deg,
+    rgb(255 250 230 / 0.14) 348deg, transparent 360deg
+  );
+  mask-image: radial-gradient(circle, #000 0%, transparent 66%);
+  animation: spin-slow 96s linear infinite reverse;
+}
+
+/* 天上零星的闪烁（小菱形） */
+.hero-twinkle {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: #ffffff;
+  box-shadow: 0 0 8px 1px rgb(255 255 255 / 0.7);
+  transform: rotate(45deg);
+  animation: sky-twinkle 3.4s ease-in-out infinite;
+}
+.hero-twinkle-cyan {
+  background: var(--color-star-cyan);
+  box-shadow: 0 0 8px 1px rgb(126 200 227 / 0.7);
+}
+.hero-twinkle-gold {
+  background: var(--color-lime-sun);
+  box-shadow: 0 0 8px 1px rgb(245 230 200 / 0.8);
+}
+
+/* 太阳：呼吸光球 + 旋转光芒环 */
+.hero-sun {
+  position: absolute;
+  top: 8%;
+  right: 6%;
+  width: 240px;
+  height: 240px;
+}
+.hero-sun-orb {
+  position: absolute;
+  inset: 17%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fffdf4 0%, #fdeec3 42%, rgb(253 238 195 / 0) 72%);
+  animation: sun-breathe 5.5s ease-in-out infinite;
+}
+.hero-sun-rays {
+  position: absolute;
+  inset: 0;
+  animation: spin-slow 64s linear infinite;
+}
+.hero-sun-rays-2 {
+  animation: spin-slow-rev 44s linear infinite;
+}
+@keyframes spin-slow-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes sun-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 三层漂移云 */
+.hero-cloud {
+  position: absolute;
+  left: 0;
+  filter: blur(0.5px) drop-shadow(0 6px 14px rgb(255 255 255 / 0.35));
+  opacity: 0.92;
+}
+.cloud-a {
+  top: 15%;
+  width: 210px;
+  animation: cloud-drift 82s linear infinite;
+}
+.cloud-b {
+  top: 36%;
+  width: 160px;
+  opacity: 0.78;
+  animation: cloud-drift 104s -34s linear infinite;
+}
+.cloud-c {
+  top: 64%;
+  width: 250px;
+  opacity: 0.6;
+  animation: cloud-drift 68s -52s linear infinite;
+}
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-32vw);
+  }
+  to {
+    transform: translateX(116vw);
+  }
+}
+
+/* 纸飞机：沿弧线横越天空（offset-path） */
+.hero-plane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  offset-path: path("M -90 300 C 280 130, 760 340, 1700 170");
+  offset-rotate: auto;
+  animation: plane-fly 19s linear infinite;
+  filter: drop-shadow(0 3px 4px rgb(58 54 48 / 0.15));
+}
+@keyframes plane-fly {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+/* 文案主体 */
+.hero-copy {
+  position: relative;
+  z-index: 10;
+  max-width: 46rem;
+  text-align: center;
+}
+.hero-eyebrow {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  opacity: 0;
+  animation: hero-fade 1s var(--ease-silk) 0.1s forwards;
+}
+.hero-title {
+  margin-top: 1rem;
+  font-size: clamp(3rem, 9vw, 6.4rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+  color: var(--color-ink);
+  text-shadow: 0 2px 34px rgb(255 255 255 / 0.6);
+}
+.hero-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.hero-letter {
+  display: inline-block;
+  opacity: 0;
+  animation: hero-letter-in 0.85s var(--ease-silk) both;
+}
+.hero-space {
+  display: inline-block;
+  width: 0.35em;
+}
+@keyframes hero-letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+    filter: blur(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* 手绘下划线：描边绘制 */
+.hero-underline {
+  margin-top: 0.5rem;
+  width: min(360px, 72%);
+}
+.hero-underline-path {
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation: hero-draw 1.5s var(--ease-silk) 1.2s forwards;
+}
+@keyframes hero-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hero-sub {
+  margin-top: 1.1rem;
+  font-size: clamp(1.15rem, 2.6vw, 1.6rem);
+  color: var(--color-ink-soft);
+  opacity: 0;
+  animation: hero-fade 1s var(--ease-silk) 1.8s forwards;
+}
+.hero-poem {
+  margin: 1.7rem auto 0;
+  max-width: 32rem;
+  font-size: 0.875rem;
+  line-height: 1.9;
+  color: var(--color-ink-soft);
+  opacity: 0;
+  animation: hero-fade 1s var(--ease-silk) 2.15s forwards;
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 绕标题公转的贴纸星 */
+.hero-orbit {
+  position: absolute;
+  inset: -64px -84px;
+  pointer-events: none;
+  animation: orbit-spin 48s linear infinite;
+}
+.orbit-star {
+  position: absolute;
+  animation: orbit-spin-rev 48s linear infinite;
+}
+.orbit-star.o1 {
+  top: 0;
+  left: 50%;
+}
+.orbit-star.o2 {
+  top: 20%;
+  right: 2%;
+}
+.orbit-star.o3 {
+  bottom: 6%;
+  right: 14%;
+}
+.orbit-star.o4 {
+  bottom: 0;
+  left: 12%;
+}
+.orbit-star.o5 {
+  top: 28%;
+  left: 0;
+}
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes orbit-spin-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* 垂入时间线的光丝 */
+.hero-thread {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: 104px;
+  background: linear-gradient(
+    to bottom,
+    rgb(223 164 60 / 0),
+    rgb(223 164 60 / 0.6),
+    rgb(126 200 227 / 0.55)
+  );
+  box-shadow: 0 0 8px rgb(223 164 60 / 0.3);
+}
+.hero-thread-pulse {
+  position: absolute;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff, rgb(245 230 200 / 0.9) 45%, transparent 78%);
+  box-shadow: 0 0 10px 3px rgb(245 230 200 / 0.5);
+  opacity: 0;
+  animation: hero-thread-run 3.4s ease-in-out infinite;
+}
+@keyframes hero-thread-run {
+  0% {
+    top: -6%;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    top: 106%;
+    opacity: 0;
+  }
+}
+
+/* 滚动提示 */
+.hero-cue {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  transform: translateX(-50%);
+  opacity: 0;
+  animation: hero-fade 1s var(--ease-silk) 2.7s forwards;
+}
+.hero-cue-text {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--color-ink-soft);
+}
+.hero-cue-line {
+  width: 1px;
+  height: 34px;
+  transform-origin: top;
+  background: linear-gradient(to bottom, var(--color-ink-soft), transparent);
+  animation: cue-bob 1.8s ease-in-out infinite;
+}
+@keyframes cue-bob {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* 移动端收敛：太阳小一点、飞机藏起、公转半径收紧 */
+@media (max-width: 640px) {
+  .hero-sun {
+    top: 6%;
+    right: -14%;
+    width: 180px;
+    height: 180px;
+  }
+  .hero-plane {
+    display: none;
+  }
+  .hero-orbit {
+    inset: -44px -30px;
+  }
+}
+
+/* ============================================================
+   第 5 轮 · 展览级设计语言（学方舟/终末地的 CSS 章法，浅色化）
+   大序号 / 角框 / 斜切 / EN 微标 / 三排版模式 / 虚拟滚动
+   ============================================================ */
+
+/* ---- 性能：屏外卡片交给浏览器跳过渲染（沉浸模式） ---- */
+.cv-hint {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+.en-micro {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* ---- ghost 大序号：展品编号感 ---- */
+.ghost-no {
+  position: absolute;
+  top: -1.9rem;
+  z-index: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 6vw, 4.6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1.2px color-mix(in srgb, var(--accent, #a89f92) 62%, transparent);
+  opacity: 0.6;
+  pointer-events: none;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 639px) {
+  .ghost-no {
+    left: -1.55rem;
+    font-size: 1.9rem;
+    top: -1rem;
+  }
+}
+@media (min-width: 640px) {
+  /* 蜿蜒摆位：ghost 序号贴在卡片外侧上角（远离线的那边） */
+  .ghost-no--curve-l {
+    left: -0.9rem;
+  }
+  .ghost-no--curve-r {
+    right: -0.9rem;
+  }
+}
+
+/* ---- 年份分节：季节插画横幅（斜切 + 中央透光让丝线穿过去） ---- */
+.year-divider {
+  position: relative;
+  padding: 0.4rem 0;
+}
+.year-divider__art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 108px;
+  padding: 1.1rem 1.6rem;
+  background-size: cover;
+  background-position: center;
+  clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+  isolation: isolate;
+}
+.year-divider__art::before {
+  /* 柔光罩：保证文字可读，中央更透让丝线隐约穿过 */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgb(250 247 241 / 0.9),
+    rgb(250 247 241 / 0.62) 30%,
+    rgb(250 247 241 / 0.5) 50%,
+    rgb(250 247 241 / 0.62) 70%,
+    rgb(250 247 241 / 0.9)
+  );
+}
+.year-divider__year {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+.year-divider__label {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--color-ink-soft);
+  text-transform: uppercase;
+}
+.year-divider__label i,
+.view-switch__label i,
+.detail-no i {
+  font-style: normal;
+  opacity: 0.45;
+}
+.year-divider__count {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--color-ink-soft);
+  border: 1px solid rgb(58 54 48 / 0.22);
+  padding: 0.3rem 0.7rem;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: rgb(250 247 241 / 0.55);
+}
+@media (max-width: 639px) {
+  .year-divider__count {
+    display: none;
+  }
+}
+
+/* ---- 排版模式切换条 ---- */
+.view-switch {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid rgb(58 54 48 / 0.16);
+  background: #faf7f1;
+  box-shadow: 0 10px 34px -18px rgb(58 54 48 / 0.35);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+.view-switch__label,
+.view-switch__count {
+  display: flex;
+  align-items: center;
+  padding: 0 0.9rem;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+}
+.view-switch__count i {
+  font-style: normal;
+  opacity: 0.4;
+  margin: 0 0.15em;
+}
+@media (max-width: 639px) {
+  .view-switch__label {
+    display: none;
+  }
+  .view-switch__count {
+    padding: 0 0.6rem;
+  }
+}
+.view-switch__tabs {
+  display: flex;
+  flex: 1;
+  border-left: 1px solid rgb(58 54 48 / 0.14);
+  border-right: 1px solid rgb(58 54 48 / 0.14);
+}
+.view-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 0.5rem 0.2rem 0.45rem;
+  color: var(--color-ink-soft);
+  transition:
+    color 0.25s var(--ease-silk),
+    background 0.25s var(--ease-silk);
+  position: relative;
+}
+.view-tab + .view-tab {
+  border-left: 1px solid rgb(58 54 48 / 0.1);
+}
+.view-tab__en {
+  font-size: 9px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+.view-tab__zh {
+  font-size: 13px;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em; /* 字距居中补偿 */
+  font-weight: 500;
+}
+.view-tab:hover {
+  color: var(--color-ink);
+  background: rgb(58 54 48 / 0.045);
+}
+.view-tab[data-active="true"] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.view-tab[data-active="true"] .view-tab__en {
+  opacity: 0.75;
+}
+.view-tab[data-active="true"]::after {
+  /* 激活态底部金色刻线 */
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-summer), transparent);
+}
+
+/* ---- 展廊卡片 ---- */
+.g-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #faf7f1;
+  border: 1px solid rgb(58 54 48 / 0.13);
+  box-shadow: 0 14px 40px -22px rgb(58 54 48 / 0.35);
+  cursor: pointer;
+  transition:
+    transform 0.45s var(--ease-silk),
+    box-shadow 0.45s var(--ease-silk),
+    border-color 0.45s var(--ease-silk);
+}
+.g-card:hover {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--accent, #a89f92) 45%, transparent);
+  box-shadow: 0 26px 54px -22px rgb(58 54 48 / 0.42);
+}
+.g-card:focus-visible {
+  outline: 2px solid var(--accent, #a89f92);
+  outline-offset: 3px;
+}
+.g-card__cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: linear-gradient(120deg, var(--color-lime-sky), var(--color-lime-sun));
+}
+.g-card[data-span="2"] .g-card__cover {
+  aspect-ratio: 21 / 10;
+}
+@media (max-width: 639px) {
+  .g-card[data-span="2"] .g-card__cover {
+    aspect-ratio: 16 / 10;
+  }
+}
+.g-card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 0.9s var(--ease-silk),
+    opacity 0.4s;
+}
+.g-card:hover .g-card__cover img {
+  transform: scale(1.055);
+}
+.g-card__cover::after {
+  /* 底部渐隐，让标题区衔接更柔 */
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 38%;
+  background: linear-gradient(to top, rgb(250 247 241 / 0.55), transparent);
+  pointer-events: none;
+}
+.g-card__type {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.32rem 0.85rem;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-indent: 0.1em;
+  color: var(--color-paper);
+  background: rgb(58 54 48 / 0.78);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+}
+.g-card__no {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(250 247 241 / 0.85);
+  text-shadow: 0 1px 8px rgb(58 54 48 / 0.25);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.g-card__body {
+  padding: 0.9rem 1.15rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+}
+.g-card__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: var(--color-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.g-card__meta time {
+  color: var(--accent, var(--color-ink-soft));
+  font-weight: 600;
+}
+.g-card__by {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 55%;
+}
+.g-card__title {
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+.g-card[data-span="2"] .g-card__title {
+  font-size: 1.55rem;
+}
+.g-card__summary {
+  font-size: 0.83rem;
+  line-height: 1.75;
+  color: rgb(58 54 48 / 0.82);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.g-card__tags {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.g-card__tags span {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--color-ink-soft);
+  border: 1px solid rgb(58 54 48 / 0.18);
+  padding: 0.16rem 0.55rem;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  background: rgb(250 247 241 / 0.6);
+}
+/* 角框：对角括号，hover 时张开 */
+.g-card__frame::before,
+.g-card__frame::after {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: 1.6px solid var(--accent, #a89f92);
+  opacity: 0;
+  transition:
+    opacity 0.35s var(--ease-silk),
+    width 0.35s var(--ease-silk),
+    height 0.35s var(--ease-silk);
+  pointer-events: none;
+}
+.g-card__frame::before {
+  top: -1px;
+  left: -1px;
+  border-right: none;
+  border-bottom: none;
+}
+.g-card__frame::after {
+  bottom: -1px;
+  right: -1px;
+  border-left: none;
+  border-top: none;
+}
+.g-card:hover .g-card__frame::before,
+.g-card:hover .g-card__frame::after {
+  opacity: 0.9;
+  width: 26px;
+  height: 26px;
+}
+
+/* ---- 索引表 ---- */
+.idx-head,
+.idx-row {
+  display: grid;
+  grid-template-columns: 3.4rem 9.6rem 5.2rem minmax(0, 1fr) 11rem 9rem;
+  gap: 1rem;
+  align-items: center;
+  text-align: left;
+}
+@media (max-width: 1023px) {
+  .idx-col-subjects,
+  .idx-col-authors {
+    display: none;
+  }
+  .idx-head,
+  .idx-row {
+    grid-template-columns: 3rem 8.6rem 4.8rem minmax(0, 1fr);
+  }
+}
+@media (max-width: 639px) {
+  .idx-head,
+  .idx-row {
+    grid-template-columns: 2.6rem minmax(0, 1fr) 4.4rem;
+    gap: 0.6rem;
+  }
+  .idx-head span:nth-child(2),
+  .idx-head span:nth-child(3),
+  .idx-date,
+  .idx-type {
+    display: none;
+  }
+}
+.idx-head {
+  position: sticky;
+  top: 72px;
+  z-index: 20;
+  padding: 0.55rem 1rem;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  background: #faf7f1;
+  border-top: 1px solid rgb(58 54 48 / 0.16);
+  border-bottom: 1px solid rgb(58 54 48 / 0.16);
+}
+.idx-body {
+  border-bottom: 1px solid rgb(58 54 48 / 0.12);
+}
+.idx-row-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.idx-row {
+  position: relative;
+  width: 100%;
+  padding: 0 1rem;
+  border-bottom: 1px solid rgb(58 54 48 / 0.08);
+  color: var(--color-ink);
+  transition: background 0.22s var(--ease-silk);
+  overflow: hidden;
+}
+.idx-row-wrap:nth-child(even) .idx-row {
+  background: rgb(58 54 48 / 0.025);
+}
+.idx-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent, #a89f92);
+  transform: scaleY(0);
+  transition: transform 0.25s var(--ease-silk);
+  transform-origin: center;
+}
+.idx-row:hover {
+  background: color-mix(in srgb, var(--accent, #a89f92) 9%, transparent);
+}
+.idx-row:hover::before {
+  transform: scaleY(1);
+}
+.idx-no {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.idx-date {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--color-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.idx-type {
+  justify-self: start;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-indent: 0.05em;
+  padding: 0.22rem 0.6rem;
+  color: var(--color-paper);
+  background: var(--color-ink-soft);
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+.idx-type[data-type="music"] {
+  background: var(--color-lime-mint);
+  color: var(--color-ink);
+}
+.idx-type[data-type="game_event"] {
+  background: var(--color-summer);
+  color: var(--color-ink);
+}
+.idx-type[data-type="mv"] {
+  background: var(--color-lime-coral);
+}
+.idx-type[data-type="video"] {
+  background: var(--color-star-cyan);
+  color: var(--color-ink);
+}
+.idx-title {
+  font-size: 0.92rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.idx-season {
+  font-style: normal;
+  margin-left: 0.55rem;
+  font-size: 10px;
+  color: var(--accent, var(--color-ink-soft));
+  border: 1px solid color-mix(in srgb, var(--accent, #a89f92) 45%, transparent);
+  padding: 0 0.3rem;
+  border-radius: 2px;
+}
+.idx-subjects,
+.idx-authors {
+  font-size: 11px;
+  color: var(--color-ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- 详情弹层 ---- */
+.detail-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgb(30 34 40 / 0.48);
+  backdrop-filter: blur(6px);
+  overflow-y: auto;
+  animation: detail-fade 0.28s var(--ease-silk);
+}
+@keyframes detail-fade {
+  from {
+    opacity: 0;
+  }
+}
+.detail-panel {
+  position: relative;
+  max-width: 46rem;
+  margin: 4vh auto 6vh;
+  background: var(--color-paper);
+  box-shadow: 0 40px 120px -30px rgb(20 24 30 / 0.55);
+  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+  animation: detail-rise 0.4s var(--ease-silk);
+}
+@keyframes detail-rise {
+  from {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+}
+.detail-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1.2rem;
+  background: #faf7f1;
+  border-bottom: 1px solid rgb(58 54 48 / 0.14);
+}
+.detail-no {
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.detail-close {
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  color: var(--color-ink-soft);
+  border: 1px solid rgb(58 54 48 / 0.2);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.detail-close:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.detail-body {
+  padding: 1.4rem 1.5rem 1.8rem;
+}
+/* 弹层内的卡片不再重复外框 */
+.detail-body .exhibit {
+  box-shadow: none !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  backdrop-filter: none !important;
+}
+@media (max-width: 639px) {
+  .detail-panel {
+    margin: 0;
+    min-height: 100dvh;
+    clip-path: none;
+  }
+}
+
+/* ---- reduced-motion：第 5 轮新增动画全部降级 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .g-card,
+  .g-card__cover img,
+  .g-card__frame::before,
+  .g-card__frame::after,
+  .idx-row,
+  .idx-row::before,
+  .view-tab,
+  .detail-scrim,
+  .detail-panel {
+    transition: none !important;
+    animation: none !important;
+  }
+  .g-card:hover {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   第 5 轮 · 皮肤全面强化：让每个类型有自己的「展柜工艺」
+   ============================================================ */
+
+/* ---- 底盘：纸纹理 + 顶部分型色刻线 + hover 角框 ---- */
+.exhibit {
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 65%, transparent), transparent 55%),
+    url(/art/paper-grain.webp);
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 2px, 460px;
+  background-position: top left, center;
+  background-blend-mode: normal, multiply;
+}
+.exhibit::before {
+  /* 对角 HUD 括号：默认隐约，hover 张开 */
+  content: "";
+  position: absolute;
+  inset: 9px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.28;
+  transition: opacity 0.45s var(--ease-silk);
+  background:
+    linear-gradient(var(--accent), var(--accent)) left top / 16px 1.5px,
+    linear-gradient(var(--accent), var(--accent)) left top / 1.5px 16px,
+    linear-gradient(var(--accent), var(--accent)) right bottom / 16px 1.5px,
+    linear-gradient(var(--accent), var(--accent)) right bottom / 1.5px 16px;
+  background-repeat: no-repeat;
+}
+.exhibit:hover::before {
+  opacity: 0.85;
+}
+
+/* ---- music-vinyl：卡底排五线谱暗纹 + 唱片加高光 ---- */
+.skin-music-vinyl.exhibit {
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 65%, transparent), transparent 55%),
+    repeating-linear-gradient(to bottom, transparent 0 7px, color-mix(in srgb, var(--accent) 14%, transparent) 7px 8px),
+    url(/art/paper-grain.webp);
+  background-size:
+    100% 2px,
+    100% 168px,
+    460px;
+  background-position:
+    top left,
+    center bottom 18px,
+    center;
+  background-blend-mode: normal, normal, multiply;
+}
+.vinyl-disc {
+  background:
+    conic-gradient(from 210deg, transparent 0deg, rgb(255 255 255 / 0.14) 24deg, transparent 52deg, transparent 180deg, rgb(255 255 255 / 0.1) 208deg, transparent 240deg),
+    repeating-radial-gradient(circle at center, #241f1a 0 1.5px, #36302a 1.5px 3px);
+}
+
+/* ---- game-poster：半调网点题区 + 缎带缝线 + 标题放大 ---- */
+.skin-game-poster.exhibit {
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 65%, transparent), transparent 55%),
+    radial-gradient(color-mix(in srgb, var(--accent) 30%, transparent) 1.2px, transparent 1.6px),
+    url(/art/paper-grain.webp);
+  background-size:
+    100% 2px,
+    14px 14px,
+    460px;
+  background-position:
+    top left,
+    right -40px top -40px,
+    center;
+  background-blend-mode: normal, normal, multiply;
+}
+.skin-game-poster .moment-title {
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+  letter-spacing: 0.01em;
+}
+.ribbon-event {
+  border-top: 1px dashed rgb(255 250 240 / 0.75);
+  border-bottom: 1px dashed rgb(255 250 240 / 0.75);
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--accent) 45%, transparent),
+    inset 0 0 0 1px rgb(0 0 0 / 0.06);
+}
+
+/* ---- mv-cinema：letterbox 黑条上开胶片齿孔 ---- */
+.cinema-plate::before,
+.cinema-plate::after {
+  height: 10px;
+  background-color: #0e0c09;
+  background-image: radial-gradient(circle, rgb(242 236 223 / 0.5) 1.4px, transparent 2px);
+  background-size: 14px 10px;
+  background-position: center;
+}
+
+/* ---- film-reel：卡缘加暗角 ---- */
+.skin-film-reel.exhibit {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 0 46px rgb(58 54 48 / 0.07),
+    0 2px 6px rgb(58 54 48 / 0.05),
+    0 20px 44px -20px rgb(58 54 48 / 0.2);
+}
+
+/* ---- letter：航空信缘（accent 版红蓝纹） ---- */
+.skin-letter.exhibit {
+  border-top: none;
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--accent) 68%, #fff) 0 10px,
+      rgb(250 247 241) 10px 20px,
+      color-mix(in srgb, var(--accent) 30%, #fff) 20px 30px,
+      rgb(250 247 241) 30px 40px
+    ),
+    url(/art/paper-grain.webp);
+  background-size:
+    100% 5px,
+    460px;
+  background-position: top left, center;
+  background-blend-mode: normal, multiply;
+}
+
+/* ---- minimal：去掉纹理，保持极净 ---- */
+.skin-minimal.exhibit {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent), transparent 55%);
+}
+
+/* ============================================================
+   第 5 轮 · 生成艺术接入（codex + gpt-image-2 产物）
+   ============================================================ */
+
+/* ---- Hero：夏日海岸 KV 底板（肯·伯恩斯缓漂，上下渐隐融入旅程天幕） ---- */
+.hero-kv {
+  position: absolute;
+  inset: 0;
+  background-image: url(/art/hero-kv.webp);
+  background-size: cover;
+  background-position: center bottom;
+  opacity: 0.92;
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 78%, transparent 99%);
+  animation: hero-kv-drift 46s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes hero-kv-drift {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(0, -1.6%, 0);
+  }
+}
+/* KV 之上压一层柔光，保证标题可读 */
+.hero-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 42% at 50% 42%, rgb(253 241 227 / 0.34), transparent 70%),
+    linear-gradient(to bottom, rgb(168 212 232 / 0.18), transparent 34%, transparent 70%, rgb(30 34 48 / 0.12));
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-kv {
+    animation: none;
+  }
+}
+
+/* ---- 页脚：星图夜色 ---- */
+.footer-sky {
+  position: absolute;
+  inset: 0;
+  background-image: url(/art/star-chart.webp);
+  background-size: cover;
+  background-position: center 30%;
+  opacity: 0.5;
+  mask-image: linear-gradient(to bottom, transparent, #000 42%);
+  pointer-events: none;
+}
+
+/* ---- 空状态：生成小插画 ---- */
+.empty-art {
+  width: min(240px, 60vw);
+  margin: 0 auto 1.1rem;
+  mix-blend-mode: multiply;
+  border-radius: 8px;
+  opacity: 0.95;
+}
+
+/* ---- Hero 3D 层：漂浮贴纸星画布 ---- */
+.hero-3d {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.hero-3d canvas {
+  display: block;
+}
+
+/* ---- 贝壳挂饰分隔：生成艺术，轻轻摇晃 ---- */
+.garland-divider {
+  height: clamp(110px, 16vw, 200px);
+  margin: -1.5rem auto 0.5rem;
+  max-width: 62rem;
+  background-image: url(/art/shell-garland.webp);
+  background-size: contain;
+  background-position: center top;
+  background-repeat: no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+  transform-origin: top center;
+  animation: garland-sway 8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes garland-sway {
+  from {
+    transform: rotate(-0.9deg);
+  }
+  to {
+    transform: rotate(0.9deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garland-divider {
+    animation: none;
+  }
+}
+
+/* ---- 展廊 / 索引的展厅面板：实色纸面，暮色天幕上也清晰可读 ---- */
+.view-panel {
+  background: #faf7f1;
+  border: 1px solid rgb(58 54 48 / 0.14);
+  box-shadow: 0 30px 80px -40px rgb(30 34 48 / 0.5);
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  padding: 14px;
+}
+.view-panel--flush {
+  padding: 0;
+}
+/* 面板内的索引头/行改为纸面配色 */
+.view-panel .idx-head {
+  background: #faf7f1;
+  border-top: none;
+}
+
+/* ---- 年份分节柔光罩调低，让生成插画透出来 ---- */
+.year-divider__art::before {
+  background: linear-gradient(
+    90deg,
+    rgb(250 247 241 / 0.8),
+    rgb(250 247 241 / 0.42) 30%,
+    rgb(250 247 241 / 0.3) 50%,
+    rgb(250 247 241 / 0.42) 70%,
+    rgb(250 247 241 / 0.8)
+  );
+}
+
+/* ---- ghost 序号再大胆一点 ---- */
+.ghost-no {
+  opacity: 0.72;
+  -webkit-text-stroke-width: 1.4px;
+}
+
+/* ============================================================
+   蜿蜒星线（桌面端沉浸模式）：SVG 实测锚点串联
+   ============================================================ */
+.winding-thread {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+  overflow: visible;
+}
+@media (min-width: 640px) {
+  .winding-thread {
+    display: block;
+  }
+}
+.curve-main {
+  filter: drop-shadow(0 0 6px rgb(126 200 227 / 0.35));
+}
+.curve-star {
+  animation: curve-star-twinkle 3.8s ease-in-out infinite;
+}
+@keyframes curve-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.curve-bead {
+  filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.8));
+}
+.curve-pulse {
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.95)) drop-shadow(0 0 12px rgb(126 200 227 / 0.6));
+}
+@media (prefers-reduced-motion: reduce) {
+  .curve-star {
+    animation: none;
+    opacity: 0.75;
+  }
+  .curve-pulse {
+    display: none;
+  }
+}
+
+/* ---- 蛇形行内的垂直抖动（仅桌面；移动端平铺） ---- */
+.row-jitter {
+  margin-top: 0;
+}
+@media (min-width: 640px) {
+  .row-jitter {
+    margin-top: var(--jy, 0px);
+  }
+}
+
+/* ---- 窄卡容器查询：蛇形 4 卡行（22.5%）里皮肤不挤炸 ---- */
+.tilt-box {
+  container-type: inline-size;
+}
+@container (max-width: 320px) {
+  .exhibit {
+    padding: 1rem 1.05rem !important;
+    border-radius: 14px;
+  }
+  .moment-title {
+    font-size: 1.12rem !important;
+    line-height: 1.42 !important;
+  }
+  .skin-game-poster .moment-title {
+    font-size: 1.18rem !important;
+  }
+  .skin-music-vinyl.exhibit > header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+  }
+  .vinyl-disc {
+    width: 50px;
+  }
+  .photo-frame {
+    height: 9.5rem !important;
+  }
+  .layout-hero-media .photo-frame,
+  .layout-media-first .photo-frame {
+    height: 11rem !important;
+  }
+  .cinema-plate {
+    padding: 16px 14px 14px;
+  }
+  .track-meta {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+}
+
+/* ============================================================
+   全站动画层：入展视差 / 暖雾过渡带 / 视图切换 / 组件入场
+   （全部尊重 prefers-reduced-motion）
+   ============================================================ */
+
+/* ---- Hero 视差退场：文案上浮消散，KV 反向下沉（差分） ---- */
+.hero-kv-parallax {
+  position: absolute;
+  inset: 0;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy {
+      animation: hero-copy-exit linear both;
+      animation-timeline: scroll();
+      animation-range: 0px 96svh;
+    }
+    .hero-kv-parallax {
+      /* 两段叠加：锚底缩放（景深）+ 后段淡出；绝不平移底边（hero 有 overflow:hidden，位移会把渐隐区裁成硬线） */
+      animation:
+        hero-kv-zoom linear both,
+        hero-kv-dim linear both;
+      animation-timeline: scroll(), scroll();
+      animation-range: 0px 100svh, 42svh 108svh;
+      transform-origin: 50% 100%;
+    }
+    .hero-3d {
+      animation: hero-part-fade linear both;
+      animation-timeline: scroll();
+      animation-range: 0px 70svh;
+    }
+    .hero-cue {
+      animation: hero-part-fade linear both;
+      animation-timeline: scroll();
+      animation-range: 0px 26svh;
+    }
+  }
+}
+@keyframes hero-copy-exit {
+  to {
+    transform: translateY(-16svh) scale(0.95);
+    opacity: 0;
+    filter: blur(5px);
+  }
+}
+@keyframes hero-kv-zoom {
+  to {
+    transform: scale(1.08);
+  }
+}
+@keyframes hero-kv-dim {
+  to {
+    opacity: 0.22;
+  }
+}
+@keyframes hero-part-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---- 入展过渡带：叠进 Hero 底部的暖雾桥，消灭截断线 ---- */
+.enter-band {
+  position: relative;
+  /* 不开 z-index：保持根层叠上下文，garland 的 multiply 才能融进 Hero/天幕 */
+  margin-top: -24svh; /* 拉进 Hero 底部，与 KV 的渐隐区重叠 */
+  padding-top: 9svh;
+  pointer-events: none;
+  /* 与 .hero-bottom-warm 同色衔接：Hero 底缘上下同为暖沙色，截面消失 */
+  background: linear-gradient(to bottom, rgb(242 226 194 / 0.85), rgb(244 231 205 / 0.4) 38%, rgb(242 226 194 / 0.6) 72%, transparent 92%);
+}
+/* Hero 底部暖沙色罩（在 KV 之上、文案之下）：收敛版，只暖化底缘 */
+.hero-bottom-warm {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24svh;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgb(244 231 205 / 0.3) 52%, rgb(242 226 194 / 0.72));
+}
+/* 暖 → 凉 的显式交接带：把 Hero 的暖沙色渐变进天幕的青蓝（包住筛选条与切换条） */
+.enter-wash {
+  background: linear-gradient(
+    to bottom,
+    rgb(242 226 194 / 0.72),
+    rgb(233 230 209 / 0.5) 34%,
+    rgb(208 230 237 / 0.26) 66%,
+    transparent 92%
+  );
+  padding-bottom: 1rem;
+}
+.enter-band .garland-divider {
+  margin-top: 0;
+}
+.enter-mist {
+  position: absolute;
+  inset: -14svh 0 0; /* 向上够进 Hero 底部渐隐区，重叠带更宽 */
+  background:
+    radial-gradient(58% 40% at 22% 30%, rgb(245 230 200 / 0.6), transparent 70%),
+    radial-gradient(50% 36% at 74% 16%, rgb(253 241 227 / 0.52), transparent 70%),
+    linear-gradient(to bottom, rgb(245 230 200 / 0.34), rgb(245 230 200 / 0.12) 40%, transparent 68%);
+  animation: mist-drift 26s ease-in-out infinite alternate;
+}
+@keyframes mist-drift {
+  from {
+    transform: translate3d(-1.6%, 0, 0);
+  }
+  to {
+    transform: translate3d(1.6%, -2.4%, 0);
+  }
+}
+
+/* ---- 视图切换：三种排版进场 ---- */
+.view-enter {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view-enter {
+    animation: view-in 0.52s var(--ease-silk) both;
+  }
+  /* 展廊行 / 索引行挂载即淡入（虚拟滚动自带逐行节奏） */
+  .g-row-anim {
+    animation: row-in 0.42s var(--ease-silk);
+  }
+  .idx-row {
+    animation: idx-in 0.3s ease-out;
+  }
+  /* 筛选徽章首次入场逐个弹出 */
+  .filter-chip {
+    animation: chip-pop 0.42s var(--ease-silk) both;
+  }
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(6px);
+  }
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes idx-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes chip-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+}

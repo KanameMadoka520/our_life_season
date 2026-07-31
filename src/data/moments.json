@@ -1,0 +1,421 @@
+[
+  {
+    "id": "aurora-timelapse-2021",
+    "title": "极光延时 · 四万张照片里的冬天",
+    "date": "2021-11-30",
+    "seasonTone": "winter",
+    "type": "video",
+    "skin": "film-reel",
+    "subjects": [
+      "自然影像"
+    ],
+    "authors": [
+      "北境观测站"
+    ],
+    "summary": "第一次意识到，原来真实的天空可以比游戏还像游戏。那晚我们裹着毯子看完，谁都没舍得关页面。",
+    "embeds": [
+      {
+        "platform": "bilibili",
+        "bvid": "BV1GJ411x7h7",
+        "url": "https://www.bilibili.com/video/BV1GJ411x7h7",
+        "title": "极光延时（演示占位，可替换）"
+      }
+    ],
+    "links": [
+      {
+        "label": "作者主页",
+        "url": "https://space.bilibili.com"
+      }
+    ],
+    "photos": [
+      {
+        "id": "aurora-1",
+        "src": "/photos/aurora-1.webp",
+        "alt": "绿色极光掠过雪原",
+        "caption": "第一缕光"
+      },
+      {
+        "id": "aurora-2",
+        "src": "/photos/aurora-2.webp",
+        "alt": "星空下的营地灯火",
+        "caption": "营地之夜"
+      }
+    ]
+  },
+  {
+    "id": "sakura-route-hanashin-2022",
+    "title": "《春樱航线》印象曲 ·「花信」",
+    "date": "2022-03-18",
+    "seasonTone": "spring",
+    "type": "music",
+    "skin": "music-vinyl",
+    "trackTitle": "花信",
+    "artistName": "花见社",
+    "album": "春樱航线 印象集",
+    "duration": "4:12",
+    "listenUrl": "https://example.com/hanashin",
+    "subjects": [
+      "春樱航线"
+    ],
+    "authors": [
+      "花见社",
+      "春樱航线官方"
+    ],
+    "summary": "通关后的那个春天，每次前奏响起，都会想起站台上飘进来的花瓣，和没说再见的人。",
+    "embeds": [],
+    "links": [
+      {
+        "label": "官方试听页",
+        "url": "https://example.com/hanashin"
+      }
+    ],
+    "photos": [
+      {
+        "id": "sakura-1",
+        "src": "/photos/sakura-1.webp",
+        "alt": "樱花与铁道站台",
+        "caption": "站台之春"
+      },
+      {
+        "id": "sakura-2",
+        "src": "/photos/sakura-2.webp",
+        "alt": "花瓣落在歌词本上",
+        "caption": "花信"
+      }
+    ]
+  },
+  {
+    "id": "stardust-summer-fes-2023",
+    "title": "「星尘物语」夏日祭 · 海灯与烟火之夜",
+    "date": "2023-07-22",
+    "seasonTone": "summer",
+    "type": "game_event",
+    "skin": "game-poster",
+    "gameTitle": "星尘物语",
+    "eventName": "夏日祭 · 海灯与烟火之夜",
+    "patch": "Ver 2.4「流火之约」",
+    "subjects": [
+      "星尘物语"
+    ],
+    "authors": [
+      "星尘物语官方"
+    ],
+    "summary": "那年夏天我们第一次一起蹲活动开场。烟火升起来的时候，谁都没有说话——原来游戏里的夏天真的会结束。",
+    "embeds": [
+      {
+        "platform": "bilibili",
+        "bvid": "BV1xx411c7mU",
+        "url": "https://www.bilibili.com/video/BV1xx411c7mU",
+        "title": "夏日祭纪念 PV（占位 bvid，请替换）"
+      }
+    ],
+    "links": [
+      {
+        "label": "活动纪念页",
+        "url": "https://example.com/stardust-summer-fes"
+      }
+    ],
+    "photos": [
+      {
+        "id": "fes-1",
+        "src": "/photos/fes-1.webp",
+        "alt": "海面上漂浮的灯笼",
+        "caption": "海灯"
+      },
+      {
+        "id": "fes-2",
+        "src": "/photos/fes-2.webp",
+        "alt": "祭典夜空的烟火",
+        "caption": "烟火一瞬"
+      },
+      {
+        "id": "fes-3",
+        "src": "/photos/fes-3.webp",
+        "alt": "黄昏时分的海滩集市",
+        "caption": "夏日集市"
+      }
+    ]
+  },
+  {
+    "id": "snow-radio-mv-2024",
+    "title": "《雪夜电台》动画 MV",
+    "date": "2024-01-13",
+    "seasonTone": "winter",
+    "type": "mv",
+    "skin": "mv-cinema",
+    "trackTitle": "雪夜电台",
+    "artistName": "白箱工作室",
+    "duration": "3:48",
+    "subjects": [
+      "雪夜电台"
+    ],
+    "authors": [
+      "白箱工作室"
+    ],
+    "summary": "零点的电台、雪、还有没说出口的告别。我们在被窝里看完，沉默了好久，然后各自转发给了同一个人。",
+    "embeds": [
+      {
+        "platform": "bilibili",
+        "bvid": "BV1snow2024demo",
+        "url": "https://www.bilibili.com/video/BV1snow2024demo",
+        "title": "《雪夜电台》完整 MV（占位 bvid，请替换）"
+      }
+    ],
+    "links": [
+      {
+        "label": "工作室主页",
+        "url": "https://example.com/shirobox"
+      }
+    ],
+    "photos": [
+      {
+        "id": "snow-1",
+        "src": "/photos/snow-1.webp",
+        "alt": "雪夜中的电台小屋",
+        "caption": "零点直播间"
+      },
+      {
+        "id": "snow-2",
+        "src": "/photos/snow-2.webp",
+        "alt": "窗上的霜与暖光",
+        "caption": "窗霜"
+      },
+      {
+        "id": "snow-3",
+        "src": "/photos/snow-3.webp",
+        "alt": "清晨雪停后的街道",
+        "caption": "雪停之后"
+      }
+    ]
+  },
+  {
+    "id": "stardust-3rd-anniv-2024",
+    "title": "「星尘物语」三周年 · 星海回信",
+    "date": "2024-09-28",
+    "seasonTone": "autumn",
+    "type": "game_event",
+    "gameTitle": "星尘物语",
+    "eventName": "三周年 · 星海回信",
+    "customCss": ".photo-frame { background-color: #f6e9d8 }",
+    "subjects": [
+      "星尘物语"
+    ],
+    "authors": [
+      "星尘物语官方"
+    ],
+    "summary": "三年的回信一封封展开，原来官方也记得我们走过的每一步。秋天适合回头看来路。",
+    "embeds": [],
+    "links": [
+      {
+        "label": "周年特设页",
+        "url": "https://example.com/stardust-3rd"
+      }
+    ],
+    "photos": [
+      {
+        "id": "anniv-1",
+        "src": "/photos/anniv-1.webp",
+        "alt": "星海下的回信墙",
+        "caption": "回信墙"
+      },
+      {
+        "id": "anniv-2",
+        "src": "/photos/anniv-2.webp",
+        "alt": "三周年纪念主视觉",
+        "caption": "三周年"
+      },
+      {
+        "id": "anniv-3",
+        "src": "/photos/anniv-3.webp",
+        "alt": "秋日海港的黄昏",
+        "caption": "归港"
+      }
+    ]
+  },
+  {
+    "id": "june-unended-2025",
+    "title": "毕业歌单 ·「六月未央」",
+    "date": "2025-06-07",
+    "seasonTone": "summer",
+    "type": "music",
+    "skin": "music-sheet",
+    "trackTitle": "六月未央",
+    "artistName": "拾光乐队",
+    "album": "毕业季 EP",
+    "duration": "5:03",
+    "listenUrl": "https://example.com/june-unended",
+    "subjects": [
+      "独立音乐"
+    ],
+    "authors": [
+      "拾光乐队"
+    ],
+    "summary": "毕业那年循环了一整个六月的歌。如今各自天涯，歌单还停在那一首，像没有关掉的教室灯。",
+    "embeds": [],
+    "links": [
+      {
+        "label": "乐队主页",
+        "url": "https://example.com/june-unended"
+      }
+    ],
+    "photos": [
+      {
+        "id": "june-1",
+        "src": "/photos/june-1.webp",
+        "alt": "黄昏教室里的光斑",
+        "caption": "最后一节课"
+      },
+      {
+        "id": "june-2",
+        "src": "/photos/june-2.webp",
+        "alt": "天台上的毕业合影",
+        "caption": "六月未央"
+      }
+    ],
+    "modules": [
+      {
+        "type": "quote",
+        "props": {
+          "text": "歌单还停在那一首，像没有关掉的教室灯。",
+          "cite": "毕业那晚的朋友圈"
+        }
+      },
+      {
+        "type": "audio-note",
+        "props": {
+          "track": "六月未央",
+          "artist": "拾光乐队",
+          "text": "前奏里的蝉鸣是在学校后门录的。听到第三十秒，夏天就回来了。"
+        }
+      },
+      {
+        "type": "text",
+        "props": {
+          "text": "毕业那年循环了一整个六月的歌。如今各自天涯，约好每年六月都要再听一遍。"
+        }
+      },
+      {
+        "type": "photos"
+      },
+      {
+        "type": "link-row"
+      }
+    ]
+  },
+  {
+    "id": "arknights-ep-qiuxu-2020",
+    "title": "《明日方舟》EP ·「秋绪」",
+    "date": "2020-10-11",
+    "seasonTone": "autumn",
+    "type": "music",
+    "skin": "music-vinyl",
+    "trackTitle": "秋绪",
+    "artistName": "タイナカサチ",
+    "album": "明日方舟 EP（塞壬唱片）",
+    "duration": "3:26",
+    "subjects": [
+      "明日方舟"
+    ],
+    "authors": [
+      "明日方舟官方",
+      "塞壬唱片"
+    ],
+    "summary": "还未说出口的希望，都将化作秋叶落在掌心。那年秋天我们把这首歌循环了整个十月，连游戏里的落叶都像在跟着打拍子。",
+    "embeds": [
+      {
+        "platform": "bilibili",
+        "bvid": "BV1Yi4y1j7Us",
+        "url": "https://www.bilibili.com/video/BV1Yi4y1j7Us",
+        "title": "《明日方舟》EP - 秋绪"
+      }
+    ],
+    "links": [],
+    "photos": [
+      {
+        "id": "qiuxu-p1",
+        "src": "/photos/arknights-qiuxu.jpg",
+        "alt": "「秋绪」EP 封面：安洁莉娜与可颂的秋日街景",
+        "caption": "秋绪"
+      }
+    ]
+  },
+  {
+    "id": "arknights-lime-pv-2026",
+    "title": "《明日方舟》SideStory「直到大地变成一颗酸橙」活动先导PV",
+    "date": "2026-07-24",
+    "seasonTone": "summer",
+    "type": "game_event",
+    "skin": "game-poster",
+    "gameTitle": "明日方舟",
+    "subjects": [
+      "明日方舟"
+    ],
+    "authors": [
+      "明日方舟官方"
+    ],
+    "summary": "「从想说的话挤满了信纸，再也写不下一个字的那一刻起——我就会向你飞奔而来。」属于这个夏天的新 SideStory，先导 PV 就已经酸得让人眯起眼。",
+    "embeds": [
+      {
+        "platform": "bilibili",
+        "bvid": "BV1KN3M6wEm9",
+        "url": "https://www.bilibili.com/video/BV1KN3M6wEm9",
+        "title": "SideStory「直到大地变成一颗酸橙」活动先导PV"
+      }
+    ],
+    "links": [],
+    "photos": [
+      {
+        "id": "lime-p1",
+        "src": "/photos/arknights-lime-pv.jpg",
+        "alt": "活动先导 PV 封面：吹泡泡的少女与夏日海风",
+        "caption": "酸橙之夏"
+      },
+      {
+        "id": "lime-p2",
+        "src": "/photos/arknights-lime-frame.jpg",
+        "alt": "先导 PV 首帧画面",
+        "caption": "第一帧"
+      }
+    ]
+  },
+  {
+    "id": "arknights-lime-promo-pv-2026",
+    "title": "《明日方舟》SideStory「直到大地变成一颗酸橙」活动宣传PV",
+    "date": "2026-07-24",
+    "seasonTone": "summer",
+    "type": "game_event",
+    "skin": "game-poster",
+    "gameTitle": "明日方舟",
+    "patch": "2026「夏日嘉年华」限时活动",
+    "subjects": [
+      "明日方舟"
+    ],
+    "authors": [
+      "明日方舟官方"
+    ],
+    "summary": "「写好的信被风吹走了几行……很快我就会带着那些我想说的话，来到你的面前。」酸橙色的夏天正式开场，这条宣传 PV 我们翻来覆去看了好多遍。",
+    "embeds": [
+      {
+        "platform": "bilibili",
+        "bvid": "BV1bf3T6KE2e",
+        "url": "https://www.bilibili.com/video/BV1bf3T6KE2e",
+        "title": "SideStory「直到大地变成一颗酸橙」活动宣传PV（中/日双语）"
+      }
+    ],
+    "links": [],
+    "photos": [
+      {
+        "id": "promo-p1",
+        "src": "/photos/arknights-lime-promo.jpg",
+        "alt": "活动宣传 PV 封面：小镇街角与橙色越野车",
+        "caption": "酸橙小镇"
+      },
+      {
+        "id": "promo-p2",
+        "src": "/photos/arknights-lime-promo-frame.jpg",
+        "alt": "宣传 PV 首帧画面",
+        "caption": "第一帧"
+      }
+    ]
+  }
+]

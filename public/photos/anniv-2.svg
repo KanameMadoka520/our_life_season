@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#f3e2cf"/>
+      <stop offset="1" stop-color="#d9a06b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <g fill="#b3543f"><path d="M0 0 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(0 10 0)" opacity="0.5"/><path d="M83 67 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(41 93 67)" opacity="0.73"/><path d="M166 134 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(82 176 134)" opacity="0.56"/><path d="M249 201 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(123 259 201)" opacity="0.79"/><path d="M332 268 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(164 342 268)" opacity="0.62"/><path d="M415 335 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(205 425 335)" opacity="0.85"/><path d="M498 402 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(246 508 402)" opacity="0.6799999999999999"/><path d="M581 469 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(287 591 469)" opacity="0.51"/><path d="M664 536 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(328 674 536)" opacity="0.74"/><path d="M747 3 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(9 757 3)" opacity="0.5700000000000001"/><path d="M30 70 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(50 40 70)" opacity="0.8"/><path d="M113 137 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(91 123 137)" opacity="0.63"/><path d="M196 204 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(132 206 204)" opacity="0.86"/><path d="M279 271 q 10 -14 20 0 q -10 14 -20 0" transform="rotate(173 289 271)" opacity="0.69"/></g>
+      <circle cx="192" cy="168.00000000000003" r="64" fill="#f2c14e" opacity="0.7"/>
+  <text x="772" y="574" text-anchor="end" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="26" fill="#6b3f2a" opacity="0.75" letter-spacing="4">三周年</text>
+</svg>

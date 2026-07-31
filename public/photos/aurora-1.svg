@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#dfe8f2"/>
+      <stop offset="1" stop-color="#aebfd8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <path d="M0 252 Q 200 108 400 228 T 800 180 V0 H0 Z" fill="#f5f8fc" opacity="0.55"/>
+      <path d="M0 330 Q 240 192 480 300 T 800 270 V0 H0 Z" fill="#f5f8fc" opacity="0.35"/>
+      <path d="M0 516 L 240 372 L 440.00000000000006 516 Z" fill="#3d4a5c" opacity="0.85"/>
+      <path d="M320 516 L 544 348 L 800 516 Z" fill="#2f3b4c" opacity="0.9"/>
+  <text x="772" y="574" text-anchor="end" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="26" fill="#4a5b74" opacity="0.75" letter-spacing="4">第一缕光</text>
+</svg>

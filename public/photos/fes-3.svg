@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fdf0d3"/>
+      <stop offset="1" stop-color="#f5c97b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <path d="M0 360 Q 200 330 400 360 T 800 360 V600 H0 Z" fill="#e88f6a" opacity="0.5"/>
+      <path d="M0 432 Q 200 408.00000000000006 400 432 T 800 432 V600 H0 Z" fill="#e88f6a" opacity="0.7"/>
+      <circle cx="576" cy="180" r="72" fill="#e88f6a" opacity="0.85"/>
+  <text x="772" y="574" text-anchor="end" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="26" fill="#7a4f28" opacity="0.75" letter-spacing="4">夏日集市</text>
+</svg>
