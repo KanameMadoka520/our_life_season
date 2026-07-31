@@ -39,6 +39,16 @@ pnpm preview      # 本地预览构建产物
 
 ---
 
+## 第 5.5 轮 · 外发评审修复
+
+- **修 gitignore 事故**：`art/` 不带前导斜杠会匹配任意层级目录，`public/art/`（Hero KV、四季横幅、星图等 11 张 webp）曾被误排除在仓库/压缩包外；已锚定为 `/art/`、`/references/`
+- **FIND // 搜索**：关键字过滤标题 / 简介 / 题材 / 作者，与 chip 筛选叠加
+- **可分享链接**：筛选与排版模式同步进 URL（`?subject=明日方舟&q=酸橙&view=gallery`），打开即还原；`replaceState` 不污染历史
+- **favicon + 分享元信息**：SVG favicon（串珠星）、OG 标签、theme-color（og:image 待正式域名后换绝对 URL）
+- **细节修复**：`overflow-x: clip` 兜住蛇形甩出容器的 U 形弯（消除横向溢出）；虚拟列表测量推迟到 rAF，消除 React flushSync 警告
+
+---
+
 ## 第 5 轮 · 展览级视觉系统 + 三排版模式 + 生成艺术
 
 这一轮把「页面」升级成「展览」：学明日方舟 / 终末地官网的 CSS 章法（大序号、斜切、角框、EN//中文 双语微标、细分隔线），但保持浅色的夏日展览气质；艺术元素由本机 codex（gpt-image-2）生成，`scripts/gen-art.sh` / `scripts/gen-photos.sh` 可复跑，`scripts/optimize-art.mjs` 压成 webp。

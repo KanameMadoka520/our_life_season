@@ -13,6 +13,9 @@ const STORAGE_KEY = 'ols-view-mode'
 
 function readInitial(): ViewMode {
   try {
+    // 分享链接里的 ?view= 优先于 localStorage
+    const pv = new URLSearchParams(window.location.search).get('view')
+    if (pv === 'immersive' || pv === 'gallery' || pv === 'index') return pv
     const v = localStorage.getItem(STORAGE_KEY)
     if (v === 'immersive' || v === 'gallery' || v === 'index') return v
   } catch {

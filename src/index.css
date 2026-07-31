@@ -2392,3 +2392,42 @@ body::after {
     transform: translateY(8px) scale(0.92);
   }
 }
+
+/* ============================================================
+   第 5.5 轮 · 验收修复与补强
+   ============================================================ */
+
+/* 蛇形 U 形弯会甩出容器，全局裁掉横向溢出（不产生横向滚动条） */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* ---- 关键字搜索框 ---- */
+.filter-search {
+  flex: 1;
+  min-width: 12rem;
+  background: #fdfbf7;
+  border: 1px solid rgb(58 54 48 / 0.16);
+  padding: 0.42rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--color-ink);
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  transition:
+    border-color 0.25s var(--ease-silk),
+    box-shadow 0.25s var(--ease-silk);
+}
+.filter-search::placeholder {
+  color: var(--color-ink-soft);
+  opacity: 0.6;
+  letter-spacing: 0.04em;
+}
+.filter-search:focus {
+  outline: none;
+  border-color: var(--color-summer);
+  box-shadow: 0 0 0 3px rgb(223 164 60 / 0.14);
+}
+/* 去掉 webkit 搜索框自带的清除钮样式差异 */
+.filter-search::-webkit-search-cancel-button {
+  cursor: pointer;
+}

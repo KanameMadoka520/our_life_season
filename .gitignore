@@ -4,10 +4,16 @@ dist
 .DS_Store
 
 # 参考素材库（仍在本地使用，不入库；图片体量大）
-references/
+# 注意：必须带前导斜杠锚定根目录，否则会把 public/art 也吞掉
+/references/
 
-# 生成艺术原图（网站只用 public/ 下压缩好的 webp；原图可由 scripts/gen-*.sh 重生成）
-art/
+# 生成艺术原图（网站只用 public/art 下压缩好的 webp；原图可由 scripts/gen-*.sh 重生成）
+/art/
 
 # 本地验证工具临时目录
 .verify-node/
+
+
+# 日志与本地进程残留
+*.log
+.codex-*

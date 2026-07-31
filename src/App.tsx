@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import BgmPlayer from './components/BgmPlayer'
 import FilterBar from './components/FilterBar'
 import Footer from './components/Footer'
@@ -14,7 +14,7 @@ import { useViewMode } from './views/viewMode'
 import rawMoments from './data/moments.json'
 import type { Moment } from './types/moment'
 import type { MomentFilters } from './utils/filters'
-import { EMPTY_FILTERS, applyFilters, deriveFilterOptions, isFiltering, sortByDateDesc } from './utils/filters'
+import { applyFilters, deriveFilterOptions, isFiltering, sortByDateDesc } from './utils/filters'
 import { synthesizeStressMoments } from './utils/stress'
 
 /** 初始数据：DEV 下 ?stress=800 可合成压测数据（生产永远读静态 JSON） */
@@ -27,11 +27,39 @@ function initialMoments(): Moment[] {
   return base
 }
 
+const VALID_TYPES = new Set(['game_event', 'music', 'mv', 'video', 'other'])
+
+/** 从分享链接还原筛选：?subject=&author=&type=&q= */
+function initialFilters(): MomentFilters {
+  const p = new URLSearchParams(window.location.search)
+  const t = p.get('type')
+  return {
+    subject: p.get('subject'),
+    author: p.get('author'),
+    type: t && VALID_TYPES.has(t) ? (t as MomentFilters['type']) : null,
+    q: p.get('q') ?? '',
+  }
+}
+
 export default function App() {
   // 数据状态化：dev 编辑器保存成功后同步这里（生产只读静态 JSON）
   const [moments, setMoments] = useState<Moment[]>(initialMoments)
-  const [filters, setFilters] = useState<MomentFilters>(EMPTY_FILTERS)
+  const [filters, setFilters] = useState<MomentFilters>(initialFilters)
   const [view, setView] = useViewMode()
+
+  // 筛选 + 视图同步进 URL（可分享链接），replaceState 不污染历史
+  useEffect(() => {
+    const p = new URLSearchParams()
+    if (filters.subject) p.set('subject', filters.subject)
+    if (filters.author) p.set('author', filters.author)
+    if (filters.type) p.set('type', filters.type)
+    if (filters.q.trim()) p.set('q', filters.q.trim())
+    if (view !== 'immersive') p.set('view', view)
+    const stress = new URLSearchParams(window.location.search).get('stress')
+    if (import.meta.env.DEV && stress) p.set('stress', stress)
+    const qs = p.toString()
+    window.history.replaceState(null, '', qs ? `?${qs}` : window.location.pathname)
+  }, [filters, view])
 
   const sorted = useMemo(() => sortByDateDesc(moments), [moments])
   const options = useMemo(() => deriveFilterOptions(sorted), [sorted])

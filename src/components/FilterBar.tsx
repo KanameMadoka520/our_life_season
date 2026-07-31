@@ -69,6 +69,20 @@ export default function FilterBar({ subjects, authors, types, filters, onChange 
   return (
     <section className="view-enter mx-auto max-w-3xl px-6 pb-10">
       <div className="space-y-3 rounded-2xl border border-white/50 bg-paper-warm px-5 py-4 shadow-[0_8px_30px_-14px_rgb(58_54_48/0.25)]">
+        {/* 关键字搜索：标题 / 简介 / 题材 / 作者 */}
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+          <span className="w-auto min-w-24 shrink-0 text-[10px] tracking-[0.2em] whitespace-nowrap text-ink-soft uppercase">
+            Find <i className="opacity-45 not-italic">//</i> <span className="font-display text-sm normal-case italic">搜索</span>
+          </span>
+          <input
+            type="search"
+            value={filters.q}
+            onChange={(e) => onChange({ ...filters, q: e.target.value })}
+            placeholder="搜标题、简介、题材、作者…"
+            className="filter-search"
+            aria-label="搜索记忆"
+          />
+        </div>
         <Group label="题材" en="Subject" tone={GROUP_TONE.subject}>
           {subjects.map((s, i) => (
             <Chip key={s} active={filters.subject === s} onClick={() => toggle('subject', s)} delay={`${i * 35}ms`}>
@@ -91,7 +105,7 @@ export default function FilterBar({ subjects, authors, types, filters, onChange 
           ))}
           {isFiltering(filters) && (
             <button
-              onClick={() => onChange({ subject: null, author: null, type: null })}
+              onClick={() => onChange({ subject: null, author: null, type: null, q: '' })}
               className="filter-clear"
             >
               清空筛选

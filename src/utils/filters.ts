@@ -4,9 +4,11 @@ export interface MomentFilters {
   subject: string | null
   author: string | null
   type: MomentType | null
+  /** 关键字搜索（标题 / 简介 / 题材 / 作者），空串为未启用 */
+  q: string
 }
 
-export const EMPTY_FILTERS: MomentFilters = { subject: null, author: null, type: null }
+export const EMPTY_FILTERS: MomentFilters = { subject: null, author: null, type: null, q: '' }
 
 /** 从数据派生筛选可选项（去重、按出现频次排序，多的在前） */
 export function deriveFilterOptions(moments: Moment[]) {
@@ -22,11 +24,20 @@ export function deriveFilterOptions(moments: Moment[]) {
   }
 }
 
+/** 关键字命中的字段池 */
+function haystack(m: Moment): string {
+  return [m.title, m.summary, m.trackTitle ?? '', m.artistName ?? '', m.eventName ?? '', ...m.subjects, ...m.authors]
+    .join('\n')
+    .toLowerCase()
+}
+
 export function applyFilters(moments: Moment[], filters: MomentFilters): Moment[] {
+  const q = filters.q.trim().toLowerCase()
   return moments.filter((m) => {
     if (filters.subject && !m.subjects.includes(filters.subject)) return false
     if (filters.author && !m.authors.includes(filters.author)) return false
     if (filters.type && m.type !== filters.type) return false
+    if (q && !haystack(m).includes(q)) return false
     return true
   })
 }
@@ -37,7 +48,9 @@ export function sortByDateDesc(moments: Moment[]): Moment[] {
 }
 
 export function isFiltering(filters: MomentFilters): boolean {
-  return filters.subject !== null || filters.author !== null || filters.type !== null
+  return (
+    filters.subject !== null || filters.author !== null || filters.type !== null || filters.q.trim() !== ''
+  )
 }
 
 /** YYYY-MM-DD → 2023年7月22日 */

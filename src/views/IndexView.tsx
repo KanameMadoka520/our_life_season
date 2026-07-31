@@ -29,6 +29,11 @@ export default function IndexView({ moments, numbers }: Props) {
     overscan: 12,
     scrollMargin,
   })
+  // react-virtual 在 ref 回调里同步测量会触发 React flushSync 警告；推迟到 rAF
+  const measureRef = (el: HTMLElement | null) => {
+    if (!el) return
+    requestAnimationFrame(() => virtualizer.measureElement(el))
+  }
 
   const [openId, setOpenId] = useState<string | null>(null)
   const open = moments.find((m) => m.id === openId) ?? null
@@ -53,7 +58,7 @@ export default function IndexView({ moments, numbers }: Props) {
             <div
               key={vr.key}
               data-index={vr.index}
-              ref={virtualizer.measureElement}
+              ref={measureRef}
               className="idx-row-wrap"
               style={{ transform: `translateY(${vr.start - virtualizer.options.scrollMargin}px)` }}
             >
