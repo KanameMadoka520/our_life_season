@@ -39,6 +39,12 @@ pnpm preview      # 本地预览构建产物
 
 ---
 
+## 第 6 轮 · Phase 3 星图 STELLAR
+
+第四种排版模式（顶栏页签或 Hero 右上角「3D 星图 ✦」进入）：所有节点映射成 3D 星野里的恒星——**x=日期、y=类型星层（游戏活动最高、音乐、MV、影像依次下沉）、z=稳定伪随机纵深**，颜色随季节；日期主链串成主星座线，同题材之间牵青色细线；年份 sprite 刻度 + 双层星尘 + 光晕呼吸。拖拽旋转 / 滚轮缩放（OrbitControls + damping + 慢速自转），hover 显编号 tooltip，点击星星开完整详情弹层。three.js 动态分包仅在进入星图时加载；`InstancedMesh` 渲染恒星，千级节点无压力；reduced-motion 关自转与呼吸。顶栏不再有「即将到来」占位——全部功能均已落地。
+
+---
+
 ## 第 5.5 轮 · 外发评审修复
 
 - **修 gitignore 事故**：`art/` 不带前导斜杠会匹配任意层级目录，`public/art/`（Hero KV、四季横幅、星图等 11 张 webp）曾被误排除在仓库/压缩包外；已锚定为 `/art/`、`/references/`
@@ -196,9 +202,10 @@ src/
   utils/                  筛选派生 / 稳定伪随机 / stress 压测合成
   views/                  第 5 轮排版系统
     viewMode.ts           三模式 + localStorage + 断点/斜杠日期/序号工具
-    ViewSwitcher.tsx      沉浸 / 展廊 / 索引 切换条
+    ViewSwitcher.tsx      沉浸 / 展廊 / 索引 / 星图 切换条
     GalleryView.tsx       展廊网格（@tanstack/react-virtual 窗口虚拟滚动）
     IndexView.tsx         索引全量表（虚拟滚动）
+    StellarView.tsx       星图 STELLAR（three.js 星野星座，动态分包）
     MomentDetail.tsx      详情弹层（复用 MomentPresenter）
   presentation/
     MomentPresenter.tsx   选皮肤 + 装配 accent / layout / customCss
@@ -220,5 +227,5 @@ src/
 
 - [x] Phase 1 — 可读的时间线（筛选 / 内嵌 / 外链）
 - [x] Phase 2 — 相框与把玩 + 展览级视觉 + 皮肤系统 + 本地编辑器
-- [ ] Phase 3 — 3D 串线 / 星座（页头入口占位）
+- [x] Phase 3 — 3D 星图 STELLAR（第 6 轮已落地：星野星座 + 交互拾取）
 - [ ] Phase 4 — 更轻松的图片上传与内容运营

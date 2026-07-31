@@ -9,6 +9,7 @@ import ParticleCanvas from './fx/ParticleCanvas'
 import SkyJourney from './fx/SkyJourney'
 import GalleryView from './views/GalleryView'
 import IndexView from './views/IndexView'
+import StellarView from './views/StellarView'
 import ViewSwitcher from './views/ViewSwitcher'
 import { useViewMode } from './views/viewMode'
 import rawMoments from './data/moments.json'
@@ -75,7 +76,7 @@ export default function App() {
     <div className="relative min-h-screen">
       <SkyJourney />
       <ParticleCanvas />
-      <Header />
+      <Header onEnterStellar={() => setView('stellar')} />
       {/* 入展过渡带：叠进 Hero 底部的暖雾桥 + 贝壳挂饰，消灭首屏截断线 */}
       <div className="enter-band" aria-hidden="true">
         <div className="enter-mist" />
@@ -97,6 +98,7 @@ export default function App() {
         {view === 'immersive' && <Timeline moments={visible} filtering={isFiltering(filters)} numbers={numbers} />}
         {view === 'gallery' && <GalleryView moments={visible} numbers={numbers} />}
         {view === 'index' && <IndexView moments={visible} numbers={numbers} />}
+        {view === 'stellar' && <StellarView moments={visible} numbers={numbers} />}
       </main>
       <Footer />
       <BgmPlayer />

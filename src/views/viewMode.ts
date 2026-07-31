@@ -1,23 +1,25 @@
 import { useEffect, useState } from 'react'
 
-/** 三种排版模式：沉浸时间线 / 展廊网格 / 索引全量表 */
-export type ViewMode = 'immersive' | 'gallery' | 'index'
+/** 四种排版模式：沉浸时间线 / 展廊网格 / 索引全量表 / 3D 星图 */
+export type ViewMode = 'immersive' | 'gallery' | 'index' | 'stellar'
 
 export const VIEW_MODES: { id: ViewMode; zh: string; en: string; hint: string }[] = [
-  { id: 'immersive', zh: '沉浸', en: 'TIMELINE', hint: '串珠时间线，慢慢看' },
+  { id: 'immersive', zh: '沉浸', en: 'TIMELINE', hint: '蛇形星线，慢慢看' },
   { id: 'gallery', zh: '展廊', en: 'GALLERY', hint: '网格展墙，信息更密' },
   { id: 'index', zh: '索引', en: 'INDEX', hint: '全量目录，一眼览尽' },
+  { id: 'stellar', zh: '星图', en: 'STELLAR', hint: '3D 星野里的记忆星座' },
 ]
 
 const STORAGE_KEY = 'ols-view-mode'
+const VALID: ViewMode[] = ['immersive', 'gallery', 'index', 'stellar']
 
 function readInitial(): ViewMode {
   try {
     // 分享链接里的 ?view= 优先于 localStorage
-    const pv = new URLSearchParams(window.location.search).get('view')
-    if (pv === 'immersive' || pv === 'gallery' || pv === 'index') return pv
-    const v = localStorage.getItem(STORAGE_KEY)
-    if (v === 'immersive' || v === 'gallery' || v === 'index') return v
+    const pv = new URLSearchParams(window.location.search).get('view') as ViewMode | null
+    if (pv && VALID.includes(pv)) return pv
+    const v = localStorage.getItem(STORAGE_KEY) as ViewMode | null
+    if (v && VALID.includes(v)) return v
   } catch {
     /* SSR/隐私模式忽略 */
   }
