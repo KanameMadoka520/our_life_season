@@ -6,6 +6,10 @@ interface Pt {
   x: number
   y: number
   accent: string
+  /** 贝壳=触觉型记忆，星点=音乐/影像记忆（同源：白环 + 强调色芯） */
+  kind: 'shell' | 'star'
+  /** 题材支链分组键 */
+  subject: string
 }
 
 /**
@@ -16,7 +20,7 @@ interface Pt {
  * 串珠打在锚点上，沿途撒小星，三颗萤火用 SMIL 沿线奔跑。
  * 布局仍是文档流（ResizeObserver 监听，高度变了就重排），曲线只负责「穿线」。
  */
-export default function WindingThread({ watch }: { watch: unknown }) {
+export default function WindingThread({ watch, boost }: { watch: unknown; boost?: boolean }) {
   const svgRef = useRef<SVGSVGElement>(null)
 
   useEffect(() => {
@@ -33,7 +37,7 @@ export default function WindingThread({ watch }: { watch: unknown }) {
 
       // 1) 实测锚点，按行分组
       const anchors = Array.from(host.querySelectorAll<HTMLElement>('[data-thread-anchor]'))
-      const byRow = new Map<number, { el: HTMLElement; pt: Pt; dir: number }[]>()
+      const byRow = new Map<number, { pt: Pt; dir: number }[]>()
       for (const el of anchors) {
         const r = el.getBoundingClientRect()
         const row = Number(el.dataset.row ?? 0)
@@ -41,10 +45,12 @@ export default function WindingThread({ watch }: { watch: unknown }) {
           x: r.left - hostRect.left + r.width / 2,
           y: r.top - hostRect.top + Math.min(34, r.height * 0.2),
           accent: el.dataset.accent || '#cdc0a8',
+          kind: el.dataset.anchorKind === 'star' ? 'star' : 'shell',
+          subject: el.dataset.subject ?? '',
         }
         const dir = Number(el.dataset.dir ?? 1)
         const list = byRow.get(row) ?? []
-        list.push({ el, pt, dir })
+        list.push({ pt, dir })
         byRow.set(row, list)
       }
       const rowKeys = [...byRow.keys()].sort((a, b) => a - b)
@@ -66,17 +72,17 @@ export default function WindingThread({ watch }: { watch: unknown }) {
       const seq: Pt[] = []
       const firstDir = byRow.get(rowKeys[0])![0].dir >= 0 ? 1 : -1
       const first = rowsPts[0][0]
-      seq.push({ x: firstDir > 0 ? -TURN : W + TURN, y: first.y - 70, accent: '' })
+      seq.push({ x: firstDir > 0 ? -TURN : W + TURN, y: first.y - 70, accent: '', kind: 'shell', subject: '' })
       rowsPts.forEach((pts, ri) => {
         if (ri > 0) {
           const prev = seq[seq.length - 1]
           const next = pts[0]
-          seq.push({ x: prev.x > W / 2 ? W + TURN : -TURN, y: (prev.y + next.y) / 2, accent: '' })
+          seq.push({ x: prev.x > W / 2 ? W + TURN : -TURN, y: (prev.y + next.y) / 2, accent: '', kind: 'shell', subject: '' })
         }
         seq.push(...pts)
       })
       const last = seq[seq.length - 1]
-      seq.push({ x: last.x > W / 2 ? W + TURN : -TURN, y: last.y + 96, accent: '' })
+      seq.push({ x: last.x > W / 2 ? W + TURN : -TURN, y: last.y + 96, accent: '', kind: 'shell', subject: '' })
 
       // 4) Catmull-Rom → cubic Bezier
       let d = `M ${seq[0].x.toFixed(1)} ${seq[0].y.toFixed(1)}`
@@ -100,26 +106,68 @@ export default function WindingThread({ watch }: { watch: unknown }) {
       main.setAttribute('d', d)
       svg.querySelectorAll('animateMotion').forEach((am) => am.setAttribute('path', d))
 
-      // 5) 串珠：白圈 + 节点强调色芯
+      // 5) 串珠：贝壳 / 星点交替（同源：白色外环 + 强调色芯）
       const beadsG = svg.querySelector('g.beads')
       const starsG = svg.querySelector('g.stars')
-      if (!beadsG || !starsG) return
+      const branchesG = svg.querySelector('g.branches')
+      if (!beadsG || !starsG || !branchesG) return
       beadsG.replaceChildren()
       starsG.replaceChildren()
+      branchesG.replaceChildren()
       const NS = 'http://www.w3.org/2000/svg'
+      const SHELL_BODY = 'M0-6.2C-4.4-6.2-6.6-3.2-6.6-0.6-6.6 2.4-4.4 4.4-1.8 5.2L0 6.6 1.8 5.2C4.4 4.4 6.6 2.4 6.6-0.6 6.6-3.2 4.4-6.2 0-6.2Z'
+      const SHELL_RIDGES = 'M0-4.4V4.4M-3.4-3.6-1.4 4.2M3.4-3.6 1.4 4.2'
+      const STAR4 = 'M0-7.4 1.9-1.9 7.4 0 1.9 1.9 0 7.4-1.9 1.9-7.4 0-1.9-1.9Z'
       for (const p of beadPts) {
         const ring = document.createElementNS(NS, 'circle')
         ring.setAttribute('cx', p.x.toFixed(1))
         ring.setAttribute('cy', p.y.toFixed(1))
-        ring.setAttribute('r', '8.5')
-        ring.setAttribute('fill', 'rgb(255 255 255 / 0.9)')
-        const core = document.createElementNS(NS, 'circle')
-        core.setAttribute('cx', p.x.toFixed(1))
-        core.setAttribute('cy', p.y.toFixed(1))
-        core.setAttribute('r', '5.8')
-        core.setAttribute('fill', p.accent)
-        core.setAttribute('class', 'curve-bead')
-        beadsG.append(ring, core)
+        ring.setAttribute('r', '9')
+        ring.setAttribute('fill', 'rgb(255 253 247 / 0.92)')
+        beadsG.append(ring)
+        if (p.kind === 'star') {
+          const s = document.createElementNS(NS, 'path')
+          s.setAttribute('d', STAR4)
+          s.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`)
+          s.setAttribute('fill', p.accent)
+          s.setAttribute('class', 'curve-bead')
+          beadsG.append(s)
+        } else {
+          const g = document.createElementNS(NS, 'g')
+          g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`)
+          g.setAttribute('class', 'curve-bead')
+          const body = document.createElementNS(NS, 'path')
+          body.setAttribute('d', SHELL_BODY)
+          body.setAttribute('fill', p.accent)
+          const ridges = document.createElementNS(NS, 'path')
+          ridges.setAttribute('d', SHELL_RIDGES)
+          ridges.setAttribute('fill', 'none')
+          ridges.setAttribute('stroke', 'rgb(255 253 247 / 0.75)')
+          ridges.setAttribute('stroke-width', '1')
+          ridges.setAttribute('stroke-linecap', 'round')
+          g.append(body, ridges)
+          beadsG.append(g)
+        }
+      }
+
+      // 5.5) Stellar 支链：同题材锚点之间牵淡青虚线（第二阅读层）
+      const bySubject = new Map<string, Pt[]>()
+      for (const p of beadPts) {
+        if (!p.subject) continue
+        bySubject.set(p.subject, [...(bySubject.get(p.subject) ?? []), p])
+      }
+      for (const list of bySubject.values()) {
+        for (let i = 0; i + 1 < list.length; i++) {
+          const a = list[i]
+          const b = list[i + 1]
+          const ln = document.createElementNS(NS, 'line')
+          ln.setAttribute('x1', a.x.toFixed(1))
+          ln.setAttribute('y1', a.y.toFixed(1))
+          ln.setAttribute('x2', b.x.toFixed(1))
+          ln.setAttribute('y2', b.y.toFixed(1))
+          ln.setAttribute('class', 'curve-branch')
+          branchesG.append(ln)
+        }
       }
 
       // 6) 沿途小星：避开串珠，大小错落，明暗错相
@@ -152,7 +200,7 @@ export default function WindingThread({ watch }: { watch: unknown }) {
   }, [watch])
 
   return (
-    <svg ref={svgRef} className="winding-thread" aria-hidden="true">
+    <svg ref={svgRef} className={`winding-thread${boost ? ' winding-thread--boost' : ''}`} aria-hidden="true">
       <defs>
         <linearGradient id="winding-grad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#dfa43c" stopOpacity="0.85" />
@@ -163,6 +211,7 @@ export default function WindingThread({ watch }: { watch: unknown }) {
       </defs>
       <path className="curve-glow" fill="none" stroke="url(#winding-grad)" strokeWidth="10" strokeLinecap="round" opacity="0.22" />
       <path className="curve-main" fill="none" stroke="url(#winding-grad)" strokeWidth="2.2" strokeLinecap="round" />
+      <g className="branches" />
       <g className="stars" />
       <g className="beads" />
       {[0, -4.2, -8.4].map((delay) => (

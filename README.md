@@ -39,6 +39,20 @@ pnpm preview      # 本地预览构建产物
 
 ---
 
+## 第 7 轮 · V2 融合设计稿落地
+
+对照 `references/codex-visual-audit/ideal-mockups-v2/` 六屏连续设计稿逐段落地（世界观语法：贝壳=近看的节点，星点=远看的同一节点；丝线=白昼的时间链，星轨/星座=暮色里的同一条链）：
+
+- **01 Hero**：3D 立体星收敛到 5 颗（一近两中两远、避开标题安全区）；新增「贝壳 × 星」品牌锁（Shells & Stars on a Thread）；珊瑚→日光黄下划线；移除公转星环（去玩具感）
+- **02 挑线台**：筛选 + 排版切换合一——「01 / PICK A THREAD · 筛选这一串」章节头、打孔票根 chip、行李吊牌组标（带眼孔）、新增**季节筛选**（active 变成日光黄贴纸星）、active=珊瑚填充、极简文字页签、丝线上的计数小结；V2 色板 token 全站替换（珊瑚 `#E86F5A` / 薄荷 `#8FCBB7` / 日光黄 `#F3C65B` / 暮蓝 `#25355B` / 夜蓝 `#182442`）
+- **03 上半**：首层信息预算生效——卡片 = 邮票齿孔 brief 卡（summary + 一个 primary 模块 + 内容清单 + 「展开记忆 ↗」开详情弹层），页面显著变短；锚点按类型交替：**贝壳（触觉型）/ 星点（音乐影像）**，同源白环+强调色芯
+- **04 媒体**：`Embed.poster` 字段 + 首帧立面（poster + 播放键 + 「首帧预览 · 不自动播放」），点击播放才挂 iframe（autoplay=1=用户明确意志）；相框按张数分版式（1 单幅 / 2 成双 / 3–5 散落 / 6+ 深台）
+- **05 下半**：WindingThread 同题材**青色虚线支链**（Stellar 第二阅读层）；筛选激活时主线**加辉**（线仍然连着，而且更亮）
+- **06 页脚**：丝线 → 数据驱动星座（暖金主链 + 青色支链 + 白环节点）→ 落到发光贝壳（最后一颗星）；收束句 + 纸条 + 视图导航 + 「N 颗记忆 · 年份范围」+ 版权
+- 数据新增字段（向后兼容）：`density: compact | standard | feature`、`Embed.poster`
+
+---
+
 ## 第 6 轮 · Phase 3 星图 STELLAR
 
 第四种排版模式（顶栏页签或 Hero 右上角「3D 星图 ✦」进入）：所有节点映射成 3D 星野里的恒星——**x=日期、y=类型星层（游戏活动最高、音乐、MV、影像依次下沉）、z=稳定伪随机纵深**，颜色随季节；日期主链串成主星座线，同题材之间牵青色细线；年份 sprite 刻度 + 双层星尘 + 光晕呼吸。拖拽旋转 / 滚轮缩放（OrbitControls + damping + 慢速自转），hover 显编号 tooltip，点击星星开完整详情弹层。three.js 动态分包仅在进入星图时加载；`InstancedMesh` 渲染恒星，千级节点无压力；reduced-motion 关自转与呼吸。顶栏不再有「即将到来」占位——全部功能均已落地。
@@ -200,13 +214,12 @@ src/
   types/moment.ts         Moment 数据模型（含 skin / modules / 音乐 / 游戏字段）
   data/moments.json       节点数据（编辑器保存即写这里）
   utils/                  筛选派生 / 稳定伪随机 / stress 压测合成
-  views/                  第 5 轮排版系统
-    viewMode.ts           三模式 + localStorage + 断点/斜杠日期/序号工具
-    ViewSwitcher.tsx      沉浸 / 展廊 / 索引 / 星图 切换条
+  views/                  排版系统（第 5/6/7 轮）
+    viewMode.ts           四模式 + localStorage/URL 同步 + 断点/斜杠日期/序号工具
     GalleryView.tsx       展廊网格（@tanstack/react-virtual 窗口虚拟滚动）
     IndexView.tsx         索引全量表（虚拟滚动）
     StellarView.tsx       星图 STELLAR（three.js 星野星座，动态分包）
-    MomentDetail.tsx      详情弹层（复用 MomentPresenter）
+    MomentDetail.tsx      详情弹层（复用 MomentPresenter full 模式）
   presentation/
     MomentPresenter.tsx   选皮肤 + 装配 accent / layout / customCss
     accents.ts            季节强调色
@@ -218,7 +231,7 @@ src/
   fx/                     SkyJourney（旅程渐变+星野）/ ParticleCanvas（光尘+流星）
                           HeroScene（100vh 电影场景）/ Hero3D（lazy three.js 漂浮星）
                           WindingThread（蛇形星线：实测锚点 Catmull-Rom 串联）
-  components/             Header / FilterBar / Timeline / MomentCard（薄包装）
+  components/             Header / FilterBar（挑线台）/ Timeline / MomentCard（薄包装）
                           PhotoFrame / PhotoLightbox / EmbedPlayer / Reveal / Footer
                           StickerStar / EmptyState（第 3 轮 PV 气质件）
 ```

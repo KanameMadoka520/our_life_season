@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { Moment, SeasonTone } from '../types/moment'
 import { SEASON_LABELS } from '../types/moment'
 import WindingThread from '../fx/WindingThread'
+import MomentDetail from '../views/MomentDetail'
 import EmptyState from './EmptyState'
 import MomentCard from './MomentCard'
 
@@ -108,6 +109,8 @@ function planRows(moments: Moment[]): (CardRow | DividerRow)[] {
  */
 export default function Timeline({ moments, filtering, numbers }: Props) {
   const rows = useMemo(() => planRows(moments), [moments])
+  const [openId, setOpenId] = useState<string | null>(null)
+  const open = moments.find((m) => m.id === openId) ?? null
 
   if (moments.length === 0) {
     return (
@@ -125,8 +128,8 @@ export default function Timeline({ moments, filtering, numbers }: Props) {
         <span className="thread-pulse" style={{ animationDelay: '-3.2s' }} />
         <span className="thread-pulse" style={{ animationDelay: '-6.4s' }} />
       </div>
-      {/* 桌面端：蛇形星线（实测锚点串联） */}
-      <WindingThread watch={moments} />
+      {/* 桌面端：蛇形星线（实测锚点串联；筛选时主线加辉——线仍然连着，而且更亮） */}
+      <WindingThread watch={moments} boost={filtering} />
       <div className="relative z-[1] space-y-12 sm:space-y-24">
         {rows.map((r) =>
           r.kind === 'divider' ? (
@@ -159,6 +162,7 @@ export default function Timeline({ moments, filtering, numbers }: Props) {
                   rowSize={r.items.length}
                   pos={ci}
                   jitter={jitter}
+                  onOpen={setOpenId}
                   revealDelay={`${(index % 3) * 70}ms`}
                 />
               ))}
@@ -166,6 +170,7 @@ export default function Timeline({ moments, filtering, numbers }: Props) {
           ),
         )}
       </div>
+      <MomentDetail moment={open} no={open ? (numbers.get(open.id) ?? 0) : 0} onClose={() => setOpenId(null)} />
       {/* 线的尽头：一颗小结（移动端） */}
       <div aria-hidden="true" className="absolute bottom-6 left-[13px] h-px w-8 -translate-x-1/2 bg-thread sm:hidden" />
       {filtering && (

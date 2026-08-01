@@ -4,31 +4,38 @@
   --font-display: "Cormorant Garamond", "Noto Serif SC", "Songti SC", serif;
   --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 
-  /* 纸面与墨色 */
-  --color-paper: #faf7f1;
-  --color-paper-warm: #f4efe6;
-  --color-ink: #3a3630;
-  --color-ink-soft: #7d766b;
-  --color-thread: #d8cfc0;
+  /* V2 融合色板（references/codex-visual-audit） */
+  --color-paper: #fff9ee; /* --ols-paper */
+  --color-paper-warm: #f6ecdd; /* --ols-paper-warm */
+  --color-ink: #2f3a3b; /* --ols-ink */
+  --color-ink-soft: #6b7672;
+  --color-thread: #ddd2be;
 
   /* 四季点缀（极淡，只作强调） */
   --color-spring: #7fae8b;
-  --color-summer: #dfa43c;
+  --color-summer: #f3c65b; /* --ols-sun */
   --color-autumn: #c47a4d;
   --color-winter: #7d9cbd;
 
+  /* V2 主色：珊瑚=active/强调；薄荷=次级与线延续；暮蓝/夜蓝=下半与页脚 */
+  --color-coral: #e86f5a; /* --ols-coral */
+  --color-mint: #8fcbb7; /* --ols-mint */
+  --color-sun: #f3c65b;
+  --color-dusk: #25355b; /* --ols-dusk */
+  --color-night: #182442; /* --ols-night */
+
   /* 酸橙 PV 参考色（references/arknights-lime-pv，学 token 不贴图） */
-  --color-lime-sky: #a8d4e8; /* 薄荷天蓝：夏日天空 */
-  --color-lime-mint: #7ec8b0; /* UI 薄荷 */
+  --color-lime-sky: #a8d8ea; /* 薄荷天蓝：夏日天空（--ols-sky） */
+  --color-lime-mint: #8fcbb7; /* UI 薄荷 */
   --color-lime-sun: #f5e6c8; /* 公路金光 */
-  --color-lime-coral: #c84a3a; /* 吉普橘红 */
+  --color-lime-coral: #e86f5a; /* 珊瑚 */
   --color-star-cyan: #7ec8e3; /* 贴纸星·青 */
   --color-star-orange: #e89b5c; /* 贴纸星·橘 */
   --color-kraft: #d4c4a0; /* 牛皮纸 */
   --color-peach: #fdf1e3; /* 桃白过曝光晕 */
 
-  --shadow-photo: 0 1px 2px rgb(58 54 48 / 0.08), 0 6px 18px rgb(58 54 48 / 0.14);
-  --shadow-photo-lift: 0 4px 8px rgb(58 54 48 / 0.12), 0 16px 36px rgb(58 54 48 / 0.22);
+  --shadow-photo: 0 1px 2px rgb(47 58 59 / 0.08), 0 6px 18px rgb(47 58 59 / 0.14);
+  --shadow-photo-lift: 0 4px 8px rgb(47 58 59 / 0.12), 0 16px 36px rgb(47 58 59 / 0.22);
 
   --ease-silk: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
@@ -2564,6 +2571,517 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .stellar-loading {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   V2 · 02 挑线台：票根 / 吊牌 / 季节星 / 极简页签
+   ============================================================ */
+
+/* 章节头珊瑚下划线 */
+.deck-underline {
+  display: block;
+  width: min(240px, 60%);
+  height: 12px;
+  margin-top: 2px;
+}
+/* 手写气泡注 */
+.deck-bubble {
+  position: absolute;
+  right: 0;
+  top: -0.5rem;
+  padding: 0.6rem 1.1rem;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+  border: 1.5px dashed color-mix(in srgb, var(--color-mint) 65%, transparent);
+  border-radius: 48% 52% 55% 45% / 58% 60% 40% 62%;
+  transform: rotate(2deg);
+  background: rgb(255 249 238 / 0.7);
+}
+@media (max-width: 719px) {
+  .deck-bubble {
+    display: none;
+  }
+}
+
+/* 票根板：纸面板 + 上方虚线撕口 */
+.deck-board {
+  position: relative;
+  padding: 1.2rem 1.3rem 1.3rem;
+  background: var(--color-paper);
+  border: 1px solid rgb(47 58 59 / 0.12);
+  box-shadow: 0 18px 50px -26px rgb(47 58 59 / 0.3);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+.deck-board::before {
+  /* 顶边撕口虚线 */
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 18px;
+  right: 18px;
+  border-top: 1.5px dashed rgb(47 58 59 / 0.14);
+}
+.deck-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem 0.9rem;
+  padding: 0.5rem 0;
+}
+.deck-group + .deck-group {
+  border-top: 1px dashed rgb(47 58 59 / 0.1);
+}
+.deck-row-2 {
+  display: grid;
+  gap: 0 1.5rem;
+}
+@media (min-width: 720px) {
+  .deck-row-2 {
+    grid-template-columns: 1fr auto;
+  }
+}
+/* 行李吊牌组标 */
+.deck-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: auto;
+  min-width: 7.2rem;
+  flex-shrink: 0;
+  padding: 0.3rem 0.8rem 0.3rem 0.6rem;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  background: var(--color-paper-warm);
+  border: 1px solid rgb(47 58 59 / 0.16);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
+}
+.deck-tag em {
+  font-style: normal;
+  opacity: 0.4;
+}
+.deck-tag-eye {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  border: 1.6px solid color-mix(in srgb, var(--color-mint) 80%, var(--color-ink));
+  background: var(--color-paper);
+  flex-shrink: 0;
+}
+.deck-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* 票根 chip：两侧打孔缺口 */
+.ticket-chip {
+  position: relative;
+  padding: 0.4rem 1.05rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+  color: var(--color-ink);
+  background: #fffdf7;
+  border: 1px solid rgb(47 58 59 / 0.2);
+  -webkit-mask:
+    radial-gradient(circle 5px at 0 50%, transparent 5px, #000 5.6px) left / 51% 100% no-repeat,
+    radial-gradient(circle 5px at 100% 50%, transparent 5px, #000 5.6px) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 5px at 0 50%, transparent 5px, #000 5.6px) left / 51% 100% no-repeat,
+    radial-gradient(circle 5px at 100% 50%, transparent 5px, #000 5.6px) right / 51% 100% no-repeat;
+  transition:
+    background 0.25s var(--ease-silk),
+    color 0.25s var(--ease-silk),
+    transform 0.25s var(--ease-silk);
+}
+.ticket-chip:hover {
+  transform: translateY(-1.5px);
+  background: #ffffff;
+}
+.ticket-chip[data-active="true"] {
+  background: var(--color-coral);
+  border-color: var(--color-coral);
+  color: #fffaf2;
+  font-weight: 500;
+  box-shadow: 0 4px 14px -4px rgb(232 111 90 / 0.55);
+}
+/* 季节票根：active → 贴纸星 */
+.ticket-chip--season[data-active="true"] {
+  background: var(--color-sun);
+  border-color: transparent;
+  color: var(--color-ink);
+  font-weight: 600;
+  -webkit-mask: none;
+  mask: none;
+  clip-path: polygon(50% 0, 62% 34%, 98% 35%, 69% 56%, 79% 91%, 50% 70%, 21% 91%, 31% 56%, 2% 35%, 38% 34%);
+  padding: 0.55rem 1.15rem;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+}
+/* 清空按钮 */
+.filter-clear {
+  margin-top: 0.4rem;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--color-coral);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, var(--color-coral) 45%, transparent);
+}
+.filter-clear:hover {
+  text-decoration-color: var(--color-coral);
+}
+
+/* 排版页签：极简文字 + active 珊瑚下划线 */
+.deck-views {
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  margin-top: 1.35rem;
+}
+.deck-view-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 0.35rem 0.4rem 0.45rem;
+  color: var(--color-ink-soft);
+  position: relative;
+  transition: color 0.25s var(--ease-silk);
+}
+.deck-view-tab__zh {
+  font-size: 14px;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  font-weight: 500;
+}
+.deck-view-tab__en {
+  font-size: 8.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  opacity: 0.5;
+}
+.deck-view-tab:hover {
+  color: var(--color-ink);
+}
+.deck-view-tab[data-active="true"] {
+  color: var(--color-ink);
+}
+.deck-view-tab[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-coral);
+  border-radius: 2px;
+}
+
+/* 计数：线穿小结 */
+.deck-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 1.4rem;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: var(--color-ink-soft);
+}
+.deck-count b {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-coral);
+  font-variant-numeric: tabular-nums;
+}
+.deck-count-line {
+  width: 64px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-mint));
+}
+.deck-count-line:last-child {
+  background: linear-gradient(90deg, var(--color-mint), transparent);
+}
+
+/* ---- V2 Hero 品牌锁：贝壳 × 星 ---- */
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.hero-brand-dash {
+  width: 26px;
+  height: 1px;
+  background: rgb(47 58 59 / 0.4);
+}
+.hero-brand-icon {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 2px 3px rgb(47 58 59 / 0.18));
+}
+.hero-brand-text {
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+/* ---- V2 03/05：邮票卡（首层 brief）+ 支链 + 筛选加辉 + 媒体立面 ---- */
+
+/* 邮票齿孔边（仅沉浸首层卡）：细孔径 + 密排，读作邮票而非波点 */
+.exhibit--brief {
+  --perf: 3.6px;
+  padding: calc(1.4rem + var(--perf)) calc(1.5rem + var(--perf));
+  -webkit-mask:
+    radial-gradient(circle var(--perf), transparent var(--perf), #fff calc(var(--perf) + 0.6px)) calc(var(--perf) * -1.4) calc(var(--perf) * -1.4) / calc(var(--perf) * 2.8) calc(var(--perf) * 2.8),
+    linear-gradient(#fff 0 0) content-box no-repeat;
+  mask:
+    radial-gradient(circle var(--perf), transparent var(--perf), #fff calc(var(--perf) + 0.6px)) calc(var(--perf) * -1.4) calc(var(--perf) * -1.4) / calc(var(--perf) * 2.8) calc(var(--perf) * 2.8),
+    linear-gradient(#fff 0 0) content-box no-repeat;
+}
+@media (min-width: 640px) {
+  .exhibit--brief {
+    padding: calc(1.55rem + var(--perf)) calc(1.7rem + var(--perf));
+  }
+}
+/* 邮票边与 hover 抬起共处：mask 会吃掉 box-shadow 外沿，用更强投影补 */
+.exhibit--brief:hover {
+  transform: translateY(-3px);
+}
+
+/* brief 首层封面 */
+.brief-cover {
+  position: relative;
+  margin-top: 0.9rem;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid rgb(47 58 59 / 0.12);
+}
+.brief-cover img {
+  width: 100%;
+  aspect-ratio: 21 / 9;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease-silk);
+}
+.brief-cover--feature img {
+  aspect-ratio: 16 / 9;
+}
+.exhibit:hover .brief-cover img {
+  transform: scale(1.035);
+}
+.brief-cover figcaption {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.5rem;
+  padding: 0.15rem 0.6rem;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: #fffaf2;
+  background: rgb(47 58 59 / 0.55);
+  border-radius: 9999px;
+}
+/* density：compact 收紧；feature 标题更大 */
+.density-compact.exhibit {
+  padding: calc(1rem + var(--perf)) calc(1.15rem + var(--perf));
+}
+.density-compact .moment-title {
+  font-size: 1.15rem !important;
+}
+.density-feature .moment-title {
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem) !important;
+}
+
+/* 展开记忆 ↗ */
+.brief-open {
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  color: var(--color-coral);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--color-coral) 45%, transparent);
+  padding-bottom: 1px;
+  transition:
+    border-color 0.25s,
+    gap 0.25s;
+}
+.brief-open:hover {
+  border-color: var(--color-coral);
+}
+
+/* 媒体首帧立面 */
+.embed-stage {
+  background: #17150f;
+}
+.embed-poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  overflow: hidden;
+}
+.embed-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease-silk), filter 0.8s var(--ease-silk);
+}
+.embed-poster:hover img {
+  transform: scale(1.03);
+  filter: brightness(1.06);
+}
+.embed-poster-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  font-size: 22px;
+  padding-left: 4px;
+  color: #fffaf2;
+  background: rgb(23 21 15 / 0.55);
+  border: 1.5px solid rgb(255 250 240 / 0.85);
+  backdrop-filter: blur(4px);
+  transition: transform 0.3s var(--ease-silk), background 0.3s;
+}
+.embed-poster:hover .embed-poster-play {
+  transform: scale(1.08);
+  background: rgb(232 111 90 / 0.85);
+}
+.embed-poster-tag {
+  position: absolute;
+  left: 0.8rem;
+  bottom: 0.7rem;
+  padding: 0.28rem 0.75rem;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: #fffaf2;
+  background: rgb(23 21 15 / 0.62);
+  border-radius: 9999px;
+  backdrop-filter: blur(4px);
+}
+
+/* Stellar 支链（第二阅读层：白昼 8–18%，暮色自然提亮） */
+.curve-branch {
+  stroke: #7ec8e3;
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  opacity: 0.22;
+}
+
+/* 筛选激活：主线加辉（线仍然连着，而且更亮） */
+.winding-thread--boost .curve-main {
+  stroke-width: 3;
+  filter: drop-shadow(0 0 10px rgb(240 207 138 / 0.7));
+}
+.winding-thread--boost .curve-glow {
+  opacity: 0.36;
+}
+.winding-thread--boost .curve-branch {
+  opacity: 0.4;
+}
+
+/* ---- 相框按张数分版式（V2 04：散落但有主次边界） ---- */
+.photo-frame {
+  height: 16rem;
+}
+@media (min-width: 640px) {
+  .photo-frame {
+    height: 18rem;
+  }
+}
+.photo-frame .photo-drag {
+  width: 36%;
+  min-width: 7rem;
+}
+/* 单幅：不撑大舞台，小幅居中 */
+.photo-frame--single {
+  height: 13.5rem;
+}
+.photo-frame--single .photo-drag {
+  width: 44%;
+  max-width: 240px;
+}
+/* 成双 */
+.photo-frame--duo .photo-drag {
+  width: 42%;
+  max-width: 300px;
+}
+/* 6+：展台加深，相纸略收 */
+.photo-frame--many {
+  height: 20rem;
+}
+.photo-frame--many .photo-drag {
+  width: 30%;
+  min-width: 6rem;
+}
+
+/* ---- V2 06 页脚：星座闭环 ---- */
+.footer-constellation {
+  display: block;
+  width: min(680px, 88vw);
+  margin: 0 auto;
+  overflow: visible;
+}
+.footer-note {
+  display: inline-block;
+  margin-top: 1.6rem;
+  padding: 0.55rem 1.4rem;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: rgb(47 58 59 / 0.85);
+  background: rgb(246 236 221 / 0.92);
+  box-shadow: 0 6px 22px -8px rgb(0 0 0 / 0.5);
+  transform: rotate(-1.6deg);
+  clip-path: polygon(2% 8%, 98% 0, 100% 88%, 0 100%);
+}
+.footer-shell {
+  position: relative;
+  margin-top: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.footer-shell-thread {
+  width: 1.5px;
+  height: 64px;
+  background: linear-gradient(to bottom, #f0cf8a, rgb(240 207 138 / 0.15));
+}
+.footer-shell-icon {
+  width: 46px;
+  height: 46px;
+  filter:
+    drop-shadow(0 0 10px rgb(240 207 138 / 0.65))
+    drop-shadow(0 0 26px rgb(240 207 138 / 0.35));
+  animation: shell-glow 4.5s ease-in-out infinite;
+}
+@keyframes shell-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 10px rgb(240 207 138 / 0.65)) drop-shadow(0 0 26px rgb(240 207 138 / 0.35));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgb(240 207 138 / 0.9)) drop-shadow(0 0 36px rgb(240 207 138 / 0.5));
+  }
+}
+.footer-nav-btn {
+  padding: 0.25rem 0.3rem;
+  transition: color 0.25s var(--ease-silk);
+  border-bottom: 1px solid transparent;
+}
+.footer-nav-btn:hover {
+  color: var(--color-sun);
+  border-color: rgb(243 198 91 / 0.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-shell-icon {
     animation: none;
   }
 }

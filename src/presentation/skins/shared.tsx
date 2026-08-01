@@ -84,10 +84,45 @@ export function DefaultContent({ moment: m }: { moment: Moment }) {
     <>
       {m.summary && <p className="mt-3 text-sm leading-7 text-ink/90">{m.summary}</p>}
       {m.embeds.map((e, i) => (
-        <EmbedPlayer key={`${e.platform}-${e.bvid ?? i}`} embed={e} />
+        <EmbedPlayer key={`${e.platform}-${e.bvid ?? i}`} embed={e} fallbackPoster={m.photos[0]?.src} />
       ))}
       <LinkRow moment={m} />
       <PhotoFrame photos={m.photos} seed={m.id} />
+    </>
+  )
+}
+
+/**
+ * V2 首层信息预算（brief）：summary + 仅一个 primary 模块 + 内容清单 + 「展开记忆 ↗」。
+ * primary：首段 embed（poster 立面）或首张相纸；compact 密度不带媒体。
+ */
+export function BriefContent({ moment: m, onOpen }: { moment: Moment; onOpen?: () => void }) {
+  const density = m.density ?? 'standard'
+  const primaryEmbed = m.embeds[0]
+  const primaryPhoto = m.photos[0]
+  const extras: string[] = []
+  if (m.photos.length > 0) extras.push(`${m.photos.length} 张相纸`)
+  if (m.embeds.length > 1) extras.push(`${m.embeds.length} 段影像`)
+  if (m.links.length > 0) extras.push(`${m.links.length} 条外链`)
+
+  return (
+    <>
+      {m.summary && <p className="mt-3 text-sm leading-7 text-ink/90">{m.summary}</p>}
+      {density !== 'compact' && primaryEmbed && (
+        <EmbedPlayer embed={primaryEmbed} fallbackPoster={primaryPhoto?.src} />
+      )}
+      {density !== 'compact' && !primaryEmbed && primaryPhoto && (
+        <figure className={`brief-cover ${density === 'feature' ? 'brief-cover--feature' : ''}`}>
+          <img src={primaryPhoto.src} alt={primaryPhoto.alt} loading="lazy" decoding="async" />
+          {primaryPhoto.caption && <figcaption>{primaryPhoto.caption}</figcaption>}
+        </figure>
+      )}
+      <div className="mt-4 flex items-center gap-3">
+        <button className="brief-open" onClick={onOpen}>
+          展开记忆 ↗
+        </button>
+        {extras.length > 0 && <span className="text-[11px] tracking-[0.12em] text-ink-soft/75">{extras.join(' · ')}</span>}
+      </div>
     </>
   )
 }

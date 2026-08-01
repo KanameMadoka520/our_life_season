@@ -19,6 +19,8 @@ interface Props {
   pos: number
   /** 垂直抖动（px，种子稳定） */
   jitter: number
+  /** 打开完整记忆（详情弹层） */
+  onOpen: (id: string) => void
   revealDelay?: string
 }
 
@@ -29,8 +31,8 @@ const WIDTH: Record<number, string> = {
   4: 'sm:w-[22.5%]',
 }
 
-/** 蛇形星线上的一颗贝壳：横向铺排在行内，锚点交给 WindingThread 实测串联 */
-export default function MomentCard({ moment: m, no, row, dir, rowSize, pos, jitter, revealDelay }: Props) {
+/** 蛇形星线上的一颗贝壳：横向铺排在行内，锚点交给 WindingThread 实测串联；首层为 V2 brief 预算 */
+export default function MomentCard({ moment: m, no, row, dir, rowSize, pos, jitter, onOpen, revealDelay }: Props) {
   // 手帐感：每张卡片一个稳定的微倾角（由 id 决定，刷新不跳）
   const tilt = useMemo(() => {
     let h = 0
@@ -59,13 +61,15 @@ export default function MomentCard({ moment: m, no, row, dir, rowSize, pos, jitt
         data-row={row}
         data-dir={dir}
         data-accent={accent}
+        data-subject={m.subjects[0] ?? ''}
+        data-anchor-kind={m.type === 'music' || m.type === 'mv' || m.type === 'video' ? 'star' : 'shell'}
       >
         <Reveal delay={revealDelay}>
           <div className="tilt-box relative" style={{ transform: `rotate(${tilt}deg)` }}>
             <span aria-hidden="true" className={`ghost-no ${ghostSide}`} style={{ '--accent': accent } as React.CSSProperties}>
               {padNo(no)}
             </span>
-            <MomentPresenter moment={m} />
+            <MomentPresenter moment={m} mode="brief" onOpen={() => onOpen(m.id)} />
           </div>
         </Reveal>
       </div>

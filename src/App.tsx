@@ -10,7 +10,6 @@ import SkyJourney from './fx/SkyJourney'
 import GalleryView from './views/GalleryView'
 import IndexView from './views/IndexView'
 import StellarView from './views/StellarView'
-import ViewSwitcher from './views/ViewSwitcher'
 import { useViewMode } from './views/viewMode'
 import rawMoments from './data/moments.json'
 import type { Moment } from './types/moment'
@@ -29,15 +28,18 @@ function initialMoments(): Moment[] {
 }
 
 const VALID_TYPES = new Set(['game_event', 'music', 'mv', 'video', 'other'])
+const VALID_SEASONS = new Set(['spring', 'summer', 'autumn', 'winter'])
 
-/** 从分享链接还原筛选：?subject=&author=&type=&q= */
+/** 从分享链接还原筛选：?subject=&author=&type=&season=&q= */
 function initialFilters(): MomentFilters {
   const p = new URLSearchParams(window.location.search)
   const t = p.get('type')
+  const s = p.get('season')
   return {
     subject: p.get('subject'),
     author: p.get('author'),
     type: t && VALID_TYPES.has(t) ? (t as MomentFilters['type']) : null,
+    season: s && VALID_SEASONS.has(s) ? (s as MomentFilters['season']) : null,
     q: p.get('q') ?? '',
   }
 }
@@ -54,6 +56,7 @@ export default function App() {
     if (filters.subject) p.set('subject', filters.subject)
     if (filters.author) p.set('author', filters.author)
     if (filters.type) p.set('type', filters.type)
+    if (filters.season) p.set('season', filters.season)
     if (filters.q.trim()) p.set('q', filters.q.trim())
     if (view !== 'immersive') p.set('view', view)
     const stress = new URLSearchParams(window.location.search).get('stress')
@@ -88,19 +91,26 @@ export default function App() {
             subjects={options.subjects}
             authors={options.authors}
             types={options.types}
+            seasons={options.seasons}
             filters={filters}
             onChange={setFilters}
+            view={view}
+            onViewChange={setView}
+            count={visible.length}
           />
-          <div className="sticky top-3 z-30 mx-auto mb-8 max-w-6xl px-4 sm:px-6">
-            <ViewSwitcher mode={view} onChange={setView} count={visible.length} />
-          </div>
         </div>
         {view === 'immersive' && <Timeline moments={visible} filtering={isFiltering(filters)} numbers={numbers} />}
         {view === 'gallery' && <GalleryView moments={visible} numbers={numbers} />}
         {view === 'index' && <IndexView moments={visible} numbers={numbers} />}
         {view === 'stellar' && <StellarView moments={visible} numbers={numbers} />}
       </main>
-      <Footer />
+      <Footer
+        moments={sorted}
+        onNavigate={(v) => {
+          setView(v)
+          window.scrollTo({ top: window.innerHeight * 0.92, behavior: 'smooth' })
+        }}
+      />
       <BgmPlayer />
       {import.meta.env.DEV && <EditorLauncher moments={moments} onSaved={setMoments} />}
     </div>

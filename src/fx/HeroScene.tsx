@@ -1,5 +1,4 @@
 import { Suspense, lazy, useMemo } from 'react'
-import StickerStar from '../components/StickerStar'
 
 /** 3D 艺术层：代码分包，仅桌面端且无 reduced-motion 时挂载 */
 const Hero3D = lazy(() => import('./Hero3D'))
@@ -125,15 +124,39 @@ export default function HeroScene() {
 
       {/* 文案主体 */}
       <div className="hero-copy">
-        <p className="hero-eyebrow">shells on a thread</p>
+        {/* V2 品牌锁：贝壳 × 星 同源符号 */}
+        <p className="hero-eyebrow" aria-hidden="true">
+          <span className="hero-brand-dash" />
+          <svg viewBox="0 0 24 24" className="hero-brand-icon" aria-hidden="true">
+            <path
+              d="M12 3.5C7.3 3.5 4 7.4 4 11.6c0 3.1 1.7 5.5 4 6.7L12 21.5l4-3.2c2.3-1.2 4-3.6 4-6.7C20 7.4 16.7 3.5 12 3.5Z"
+              fill="#f6ecdd"
+              stroke="#c88f5e"
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+            <path d="M12 5.5v13.5M8 6.8 10.4 19M16 6.8 13.6 19" fill="none" stroke="#c88f5e" strokeWidth="1" strokeLinecap="round" />
+          </svg>
+          <span className="hero-brand-text">Shells &amp; Stars on a Thread</span>
+          <svg viewBox="0 0 24 24" className="hero-brand-icon" aria-hidden="true">
+            <path
+              d="M12 2.5 14.3 9l6.7 2.5-6.7 2.5L12 21l-2.3-7-6.7-2.5L9.7 9Z"
+              fill="#fffdf7"
+              stroke="#e89b5c"
+              strokeWidth="1.3"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="hero-brand-dash" />
+        </p>
         <Title />
-        {/* 手绘下划线：描边绘制动画 */}
+        {/* 手绘下划线：描边绘制动画（V2 珊瑚 → 日光黄） */}
         <svg className="hero-underline" viewBox="0 0 360 26" aria-hidden="true">
           <defs>
             <linearGradient id="hero-under-grad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#dfa43c" />
-              <stop offset="0.55" stopColor="#e89b5c" />
-              <stop offset="1" stopColor="#7ec8e3" />
+              <stop offset="0" stopColor="#e86f5a" />
+              <stop offset="0.6" stopColor="#ef8f63" />
+              <stop offset="1" stopColor="#f3c65b" />
             </linearGradient>
           </defs>
           <path
@@ -159,25 +182,6 @@ export default function HeroScene() {
           <br className="hidden sm:block" />
           在这里，把它们像沙滩上的贝壳一样捡起来，串成一条属于自己的时间线。
         </p>
-
-        {/* 绕标题公转的贴纸星（自转抵消，保持 upright） */}
-        <div className="hero-orbit" aria-hidden="true">
-          <span className="orbit-star o1">
-            <StickerStar tone="orange" size={22} />
-          </span>
-          <span className="orbit-star o2">
-            <StickerStar tone="cyan" size={17} />
-          </span>
-          <span className="orbit-star o3">
-            <StickerStar tone="sun" size={14} />
-          </span>
-          <span className="orbit-star o4">
-            <StickerStar tone="mint" size={15} />
-          </span>
-          <span className="orbit-star o5">
-            <StickerStar tone="cyan" size={12} />
-          </span>
-        </div>
       </div>
 
       {/* Hero 底部的暖沙色罩：与下方入展带同色，截面两边颜色一致 → 任何视口都无截断线 */}

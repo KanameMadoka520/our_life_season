@@ -24,21 +24,35 @@ const DRAG_THRESHOLD = 6 // px：小于此位移视为点击
  * 相框：限定区域内散落叠放的相纸。
  * 可拖拽整理（限制在容器内），点击看大图。
  * 初始位置与角度由 id 稳定派生——刷新不会乱跳。
+ * V2：按张数分版式——1 张单幅居中 / 2 张成双 / 3–5 张散落 / 6+ 加深展台。
  */
 export default function PhotoFrame({ photos, seed }: Props) {
   const frameRef = useRef<HTMLDivElement>(null)
-  const zTop = useRef(photos.length)
+  const count = photos.length
+  const mode = count === 1 ? 'single' : count === 2 ? 'duo' : count >= 6 ? 'many' : 'scatter'
+  const zTop = useRef(count)
   const [layouts, setLayouts] = useState<Record<string, Layout>>(() =>
     Object.fromEntries(
-      photos.map((p, i) => [
-        p.id,
-        {
-          x: stableRange(`${seed}/${p.id}/x`, 4, 58),
-          y: stableRange(`${seed}/${p.id}/y`, 6, 46),
-          r: stableRange(`${seed}/${p.id}/r`, -7, 7),
-          z: i + 1,
-        },
-      ]),
+      photos.map((p, i) => {
+        // 单幅 / 成双：以固定位为中心小抖，主次分明
+        const base =
+          mode === 'single'
+            ? { x: 27, y: 7 }
+            : mode === 'duo'
+              ? i === 0
+                ? { x: 7, y: 12 }
+                : { x: 51, y: 16 }
+              : null
+        return [
+          p.id,
+          {
+            x: base ? base.x + stableRange(`${seed}/${p.id}/x`, -3, 3) : stableRange(`${seed}/${p.id}/x`, 4, 58),
+            y: base ? base.y + stableRange(`${seed}/${p.id}/y`, -3, 3) : stableRange(`${seed}/${p.id}/y`, 6, 46),
+            r: stableRange(`${seed}/${p.id}/r`, -7, 7),
+            z: i + 1,
+          },
+        ]
+      }),
     ),
   )
   const [lightbox, setLightbox] = useState<Photo | null>(null)
@@ -97,7 +111,7 @@ export default function PhotoFrame({ photos, seed }: Props) {
     <>
       <div
         ref={frameRef}
-        className="photo-frame relative mt-5 h-64 overflow-hidden rounded-xl border border-thread/60 sm:h-72"
+        className={`photo-frame photo-frame--${mode} relative mt-5 overflow-hidden rounded-xl border border-thread/60`}
         aria-label="相框：散落着这个节点的相纸，可拖拽整理、点击放大"
       >
         {photos.map((p) => {
@@ -106,7 +120,7 @@ export default function PhotoFrame({ photos, seed }: Props) {
             <figure
               key={p.id}
               onPointerDown={(e) => onPointerDown(e, p)}
-              className="photo-drag absolute w-[36%] min-w-28 rounded-[3px] bg-white p-1.5 pb-5 shadow-photo select-none hover:shadow-photo-lift"
+              className="photo-drag absolute rounded-[3px] bg-white p-1.5 pb-5 shadow-photo select-none hover:shadow-photo-lift"
               style={{
                 left: `${l.x}%`,
                 top: `${l.y}%`,

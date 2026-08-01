@@ -10,6 +10,8 @@ export interface Embed {
   /** 原始链接 */
   url: string
   title?: string
+  /** 首帧封面（poster 立面用）；缺省时回退节点首图 / 类型底板 */
+  poster?: string
 }
 
 export interface MomentLink {
@@ -27,6 +29,9 @@ export interface Photo {
 
 /** 节点版式（CSS 修饰，可选） */
 export type MomentLayout = 'standard' | 'hero-media' | 'media-first' | 'compact'
+
+/** 首层信息密度：compact 简签 / standard 标准 / feature 主推（大图或媒体优先） */
+export type MomentDensity = 'compact' | 'standard' | 'feature'
 
 /**
  * 内容积木：modules 存在时按顺序渲染内容区，替代默认编排。
@@ -73,6 +78,8 @@ export interface Moment {
   customCss?: string
   /** 内容积木：存在时按顺序渲染，替代 summary/embeds/links/photos 默认编排 */
   modules?: ContentModule[]
+  /** 首层密度（V2）：缺省 standard */
+  density?: MomentDensity
 
   /* ---- 音乐向（可选） ---- */
   trackTitle?: string
