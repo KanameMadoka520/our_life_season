@@ -2830,19 +2830,20 @@ body {
   letter-spacing: 0.34em;
   text-transform: uppercase;
   color: var(--color-ink-soft);
+  text-shadow: 0 1px 8px rgb(255 249 238 / 0.9);
 }
 
 /* ---- V2 03/05：邮票卡（首层 brief）+ 支链 + 筛选加辉 + 媒体立面 ---- */
 
-/* 邮票齿孔边（仅沉浸首层卡）：细孔径 + 密排，读作邮票而非波点 */
+/* 邮票齿孔边（仅沉浸首层卡）：细孔密排，读作邮票齿而非波点 */
 .exhibit--brief {
-  --perf: 3.6px;
+  --perf: 2.4px;
   padding: calc(1.4rem + var(--perf)) calc(1.5rem + var(--perf));
   -webkit-mask:
-    radial-gradient(circle var(--perf), transparent var(--perf), #fff calc(var(--perf) + 0.6px)) calc(var(--perf) * -1.4) calc(var(--perf) * -1.4) / calc(var(--perf) * 2.8) calc(var(--perf) * 2.8),
+    radial-gradient(circle var(--perf), transparent var(--perf), #fff calc(var(--perf) + 0.5px)) calc(var(--perf) * -1.9) calc(var(--perf) * -1.9) / calc(var(--perf) * 3.8) calc(var(--perf) * 3.8),
     linear-gradient(#fff 0 0) content-box no-repeat;
   mask:
-    radial-gradient(circle var(--perf), transparent var(--perf), #fff calc(var(--perf) + 0.6px)) calc(var(--perf) * -1.4) calc(var(--perf) * -1.4) / calc(var(--perf) * 2.8) calc(var(--perf) * 2.8),
+    radial-gradient(circle var(--perf), transparent var(--perf), #fff calc(var(--perf) + 0.5px)) calc(var(--perf) * -1.9) calc(var(--perf) * -1.9) / calc(var(--perf) * 3.8) calc(var(--perf) * 3.8),
     linear-gradient(#fff 0 0) content-box no-repeat;
 }
 @media (min-width: 640px) {

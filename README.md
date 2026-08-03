@@ -39,6 +39,19 @@ pnpm preview      # 本地预览构建产物
 
 ---
 
+## 第 8 轮 · V2 对照验收补洞
+
+逐屏对照六张设计稿验收（表：`references/codex-visual-audit/GAP_V2_IMPLEMENTATION.md`），修掉 P0/P1：
+
+- **P0 邮票齿孔**：孔径 3.6px→2.4px 细孔密排——暮区不再呈波点相框，读作邮票齿
+- **P1 锚点可辨**：贝壳/星点 glyph 放大 ~1.3 倍，类型交替（贝壳=触觉 / 星点=音乐影像）正常视距可辨
+- **P1 页脚星座成形**：散点改鹦鹉螺螺旋——时间由外圈旋向中心（现在），尾端落到发光贝壳，呼应「贝壳=最后一颗星」
+- **P2 品牌锁可读性**：Hero 品牌锁文字加柔光 text-shadow
+
+实测确认：筛选时 `winding-thread--boost` 主线加辉切换生效；`scrollWidth === innerWidth` 无横向溢出。
+
+---
+
 ## 第 7 轮 · V2 融合设计稿落地
 
 对照 `references/codex-visual-audit/ideal-mockups-v2/` 六屏连续设计稿逐段落地（世界观语法：贝壳=近看的节点，星点=远看的同一节点；丝线=白昼的时间链，星轨/星座=暮色里的同一条链）：

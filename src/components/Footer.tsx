@@ -34,14 +34,16 @@ export default function Footer({ moments, onNavigate }: Props) {
   const { stars, goldLinks, cyanLinks } = useMemo(() => {
     const picked = [...moments].sort((a, b) => a.date.localeCompare(b.date)).slice(-10)
     const rnd = mulberry32(20260730)
-    // 星座分布：上方扇形星团（相对 800×420 画布）
+    // 鹦鹉螺螺旋星座：最旧的在外圈，时间旋向中心（现在），再落向贝壳
     const stars = picked.map((m, i) => {
       const t = picked.length > 1 ? i / (picked.length - 1) : 0.5
+      const angle = 0.6 + t * Math.PI * 2.3
+      const radius = 150 - t * 128 + (rnd() - 0.5) * 14
       return {
         m,
-        x: 400 + Math.cos(t * Math.PI * 1.15 + 0.4) * (150 + rnd() * 130) + (rnd() - 0.5) * 60,
-        y: 52 + Math.sin(t * Math.PI * 1.05) * (60 + rnd() * 90) + rnd() * 90,
-        r: 4.5 + rnd() * 3,
+        x: 400 + Math.cos(angle) * radius * 1.52,
+        y: 142 + Math.sin(angle) * radius * 0.8,
+        r: 4 + t * 2.2 + rnd() * 1.1, // 越近现在越亮
         color: getAccent(m),
       }
     })
@@ -67,8 +69,16 @@ export default function Footer({ moments, onNavigate }: Props) {
       <div className="relative">
         {/* 星座画布：丝线从时间线落下，分叉成星座 */}
         <svg className="footer-constellation" viewBox="0 0 800 420" aria-hidden="true">
-          {/* 自上而下的主丝线 */}
-          <path d="M400 0 C 396 60, 404 110, 400 160" fill="none" stroke="#f0cf8a" strokeWidth="1.4" opacity="0.75" />
+          {/* 自上而下的主丝线：接入螺旋外圈第一颗星 */}
+          {stars.length > 0 && (
+            <path
+              d={`M400 -10 C 392 30, ${stars[0].x - 24} ${stars[0].y - 52}, ${stars[0].x} ${stars[0].y}`}
+              fill="none"
+              stroke="#f0cf8a"
+              strokeWidth="1.4"
+              opacity="0.75"
+            />
+          )}
           {/* 支链（青） */}
           {cyanLinks.map(([a, b], i) => (
             <line
@@ -106,10 +116,10 @@ export default function Footer({ moments, onNavigate }: Props) {
               </circle>
             </g>
           ))}
-          {/* 星座收拢：最低点落向贝壳 */}
+          {/* 星座收拢：螺旋中心（最新一颗）落向贝壳 */}
           {stars.length > 0 && (
             <path
-              d={`M400 160 C 396 220, 404 260, 400 300`}
+              d={`M${stars[stars.length - 1].x} ${stars[stars.length - 1].y} C ${stars[stars.length - 1].x - 18} ${stars[stars.length - 1].y + 56}, 396 262, 400 300`}
               fill="none"
               stroke="#f0cf8a"
               strokeWidth="1.4"
