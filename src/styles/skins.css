@@ -293,6 +293,9 @@
 
 /* ---- 底盘：纸纹理 + 顶部分型色刻线 + hover 角框 ---- */
 .exhibit {
+  /* 实色底：背景层列表里没有不透明渐变，必须显式给背景色，
+     否则暮蓝/夜蓝区会透底（纸张混合也要叠在实色上才对） */
+  background-color: #f9f5ec;
   background-image:
     linear-gradient(90deg, color-mix(in srgb, var(--accent) 65%, transparent), transparent 55%),
     url(/art/paper-grain.webp);
