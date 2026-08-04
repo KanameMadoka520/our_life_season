@@ -3,16 +3,17 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import fs from 'node:fs'
 import path from 'node:path'
+import crypto from 'node:crypto'
 
 /**
- * 仅开发环境的「保存到磁盘」接口：
- *   PUT /__editor/moments  body: 完整 Moment[] JSON
- * 校验必要字段后写回 src/data/moments.json（pretty print + 末尾换行）。
- * apply: 'serve' —— 生产 build 不会注册该中间件，dist 为纯静态。
+ * 仅开发环境的编辑器接口（apply: 'serve'，生产 build 不注册，dist 纯静态）：
+ *   PUT  /__editor/moments  body: 完整 Moment[] JSON → 写回 src/data/moments.json
+ *   POST /__editor/upload   body: { name, dataBase64 } → 写入 public/photos/user/，返回可访问路径
+ * 安全：只允许这两个路径；上传限类型/限 5MB/文件名安全化，禁路径穿越。
  */
-function momentsWriter(): Plugin {
+function editorApi(): Plugin {
   return {
-    name: 'ols-moments-writer',
+    name: 'ols-editor-api',
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use('/__editor/moments', (req, res) => {
@@ -53,11 +54,69 @@ function momentsWriter(): Plugin {
           }
         })
       })
+
+      /* ---- 图片上传：只写 public/photos/user/ ---- */
+      const EXT_OK: Record<string, string> = {
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.png': 'image/png',
+        '.webp': 'image/webp',
+        '.gif': 'image/gif',
+      }
+      server.middlewares.use('/__editor/upload', (req, res) => {
+        if (req.method !== 'POST') {
+          res.statusCode = 405
+          res.end('Method Not Allowed')
+          return
+        }
+        let body = ''
+        req.on('data', (chunk) => {
+          body += chunk
+          if (body.length > 9_500_000) req.destroy() // base64 后约 7MB 上限
+        })
+        req.on('end', () => {
+          const fail = (msg: string) => {
+            res.statusCode = 400
+            res.setHeader('content-type', 'application/json')
+            res.end(JSON.stringify({ ok: false, error: msg }))
+          }
+          try {
+            const { name, dataBase64 } = JSON.parse(body) as { name?: string; dataBase64?: string }
+            if (!name || !dataBase64) throw new Error('缺 name / dataBase64')
+            const ext = path.extname(name).toLowerCase()
+            if (!EXT_OK[ext]) throw new Error(`只支持图片：${Object.keys(EXT_OK).join(' / ')}`)
+            const buf = Buffer.from(dataBase64, 'base64')
+            if (buf.length > 5 * 1024 * 1024) throw new Error('图片超过 5MB')
+            if (buf.length < 24) throw new Error('文件内容异常')
+            // 文件名：时间戳 + 短 hash + 白名单扩展名（杜绝路径穿越）
+            const hash = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 8)
+            const fname = `${Date.now().toString(36)}-${hash}${ext}`
+            const dir = path.resolve(server.config.root, 'public/photos/user')
+            fs.mkdirSync(dir, { recursive: true })
+            fs.writeFileSync(path.join(dir, fname), buf)
+            res.setHeader('content-type', 'application/json')
+            res.end(JSON.stringify({ ok: true, path: `/photos/user/${fname}`, bytes: buf.length }))
+          } catch (err) {
+            fail(String(err instanceof Error ? err.message : err))
+          }
+        })
+      })
+    },
+  }
+}
+
+/** 分享元信息：VITE_SITE_URL 存在时 og:url/og:image 用绝对地址，否则保持相对（本地/预览） */
+function siteMeta(): Plugin {
+  return {
+    name: 'ols-site-meta',
+    transformIndexHtml(html) {
+      const site = (process.env.VITE_SITE_URL ?? '').replace(/\/+$/, '')
+      return html.split('%OLS_SITE_URL%').join(site)
     },
   }
 }
 
 // 纯静态 SPA：构建产物为 dist/，可直接丢上 Cloudflare Pages
 export default defineConfig({
-  plugins: [react(), tailwindcss(), momentsWriter()],
+  plugins: [react(), tailwindcss(), editorApi(), siteMeta()],
 })

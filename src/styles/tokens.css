@@ -1,0 +1,41 @@
+/* tokens：V2 色板 / 字体 / 阴影 / 缓动（改颜色只动这里） */
+
+@theme {
+  --font-display: "Cormorant Garamond", "Noto Serif SC", "Songti SC", serif;
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  /* V2 融合色板（references/codex-visual-audit） */
+  --color-paper: #fff9ee; /* --ols-paper */
+  --color-paper-warm: #f6ecdd; /* --ols-paper-warm */
+  --color-ink: #2f3a3b; /* --ols-ink */
+  --color-ink-soft: #6b7672;
+  --color-thread: #ddd2be;
+
+  /* 四季点缀（极淡，只作强调） */
+  --color-spring: #7fae8b;
+  --color-summer: #f3c65b; /* --ols-sun */
+  --color-autumn: #c47a4d;
+  --color-winter: #7d9cbd;
+
+  /* V2 主色：珊瑚=active/强调；薄荷=次级与线延续；暮蓝/夜蓝=下半与页脚 */
+  --color-coral: #e86f5a; /* --ols-coral */
+  --color-mint: #8fcbb7; /* --ols-mint */
+  --color-sun: #f3c65b;
+  --color-dusk: #25355b; /* --ols-dusk */
+  --color-night: #182442; /* --ols-night */
+
+  /* 酸橙 PV 参考色（references/arknights-lime-pv，学 token 不贴图） */
+  --color-lime-sky: #a8d8ea; /* 薄荷天蓝：夏日天空（--ols-sky） */
+  --color-lime-mint: #8fcbb7; /* UI 薄荷 */
+  --color-lime-sun: #f5e6c8; /* 公路金光 */
+  --color-lime-coral: #e86f5a; /* 珊瑚 */
+  --color-star-cyan: #7ec8e3; /* 贴纸星·青 */
+  --color-star-orange: #e89b5c; /* 贴纸星·橘 */
+  --color-kraft: #d4c4a0; /* 牛皮纸 */
+  --color-peach: #fdf1e3; /* 桃白过曝光晕 */
+
+  --shadow-photo: 0 1px 2px rgb(47 58 59 / 0.08), 0 6px 18px rgb(47 58 59 / 0.14);
+  --shadow-photo-lift: 0 4px 8px rgb(47 58 59 / 0.12), 0 16px 36px rgb(47 58 59 / 0.22);
+
+  --ease-silk: cubic-bezier(0.22, 0.8, 0.24, 1);
+}

@@ -1,0 +1,574 @@
+/* hero：首屏电影场景 / 天空旅程 / 入展过渡带 / 挂饰 / 品牌锁 */
+
+/* Hero 金句两侧的小星 */
+.hero-quote-star {
+  display: inline-block;
+  padding-inline: 0.55em;
+  font-size: 0.55em;
+  vertical-align: 0.35em;
+  color: var(--color-star-orange);
+  animation: star-pop 3.2s ease-in-out infinite;
+}
+.hero-quote-star:last-child {
+  color: var(--color-star-cyan);
+  animation-delay: -1.6s;
+}
+@keyframes star-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+}
+
+
+/* ---------- 天空旅程背景（与文档等高）+ 星野 ---------- */
+
+.sky-journey {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #a8d4e8 0%,
+    #d8ecf0 5%,
+    #f2e5c8 9.5%,
+    #f5e6c8 20%,
+    #f9e0c9 30%,
+    #e5c3c6 42%,
+    #b3a2cc 54%,
+    #6f7aa8 66%,
+    #3d4a76 78%,
+    #252e52 89%,
+    #181f3d 100%
+  );
+}
+.sky-star {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0.2;
+  animation: sky-twinkle 3s ease-in-out infinite;
+}
+@keyframes sky-twinkle {
+  0%,
+  100% {
+    opacity: 0.14;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.15);
+  }
+}
+
+
+/* ---------- 粒子画布（光尘 + 流星） ---------- */
+
+.particle-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+
+/* ---------- Hero 电影场景 ---------- */
+
+.hero-scene {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  overflow: hidden;
+  padding: 6rem 1.5rem 8rem;
+}
+
+/* 太阳方向暖光 + 底部桃色地平线光 */
+.hero-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 38% at 80% 14%, rgb(255 246 220 / 0.85), transparent 70%),
+    radial-gradient(74% 30% at 50% 108%, rgb(249 206 166 / 0.5), transparent 72%);
+}
+
+/* 中心聚焦柔光，托住标题 */
+.hero-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(52% 42% at 50% 46%, rgb(255 255 255 / 0.32), transparent 70%);
+}
+
+
+/* 太阳神光：缓慢旋转的光束轮盘 */
+.hero-rays {
+  position: absolute;
+  top: 8%;
+  right: 6%;
+  width: 112vmin;
+  height: 112vmin;
+  transform: translate(38%, -38%);
+  border-radius: 9999px;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg, rgb(255 250 230 / 0.16) 8deg, transparent 16deg,
+    rgb(255 250 230 / 0.1) 24deg, transparent 34deg,
+    rgb(255 250 230 / 0.16) 44deg, transparent 52deg,
+    rgb(255 250 230 / 0.09) 62deg, transparent 72deg,
+    rgb(255 250 230 / 0.15) 84deg, transparent 92deg,
+    rgb(255 250 230 / 0.1) 104deg, transparent 116deg,
+    rgb(255 250 230 / 0.14) 128deg, transparent 140deg,
+    rgb(255 250 230 / 0.09) 154deg, transparent 168deg,
+    rgb(255 250 230 / 0.13) 182deg, transparent 196deg,
+    rgb(255 250 230 / 0.1) 210deg, transparent 226deg,
+    rgb(255 250 230 / 0.14) 240deg, transparent 252deg,
+    rgb(255 250 230 / 0.09) 266deg, transparent 280deg,
+    rgb(255 250 230 / 0.13) 294deg, transparent 308deg,
+    rgb(255 250 230 / 0.1) 322deg, transparent 336deg,
+    rgb(255 250 230 / 0.14) 348deg, transparent 360deg
+  );
+  mask-image: radial-gradient(circle, #000 0%, transparent 66%);
+  animation: spin-slow 96s linear infinite reverse;
+}
+
+
+/* 天上零星的闪烁（小菱形） */
+.hero-twinkle {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: #ffffff;
+  box-shadow: 0 0 8px 1px rgb(255 255 255 / 0.7);
+  transform: rotate(45deg);
+  animation: sky-twinkle 3.4s ease-in-out infinite;
+}
+.hero-twinkle-cyan {
+  background: var(--color-star-cyan);
+  box-shadow: 0 0 8px 1px rgb(126 200 227 / 0.7);
+}
+.hero-twinkle-gold {
+  background: var(--color-lime-sun);
+  box-shadow: 0 0 8px 1px rgb(245 230 200 / 0.8);
+}
+
+
+/* 太阳：呼吸光球 + 旋转光芒环 */
+.hero-sun {
+  position: absolute;
+  top: 8%;
+  right: 6%;
+  width: 240px;
+  height: 240px;
+}
+.hero-sun-orb {
+  position: absolute;
+  inset: 17%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fffdf4 0%, #fdeec3 42%, rgb(253 238 195 / 0) 72%);
+  animation: sun-breathe 5.5s ease-in-out infinite;
+}
+.hero-sun-rays {
+  position: absolute;
+  inset: 0;
+  animation: spin-slow 64s linear infinite;
+}
+.hero-sun-rays-2 {
+  animation: spin-slow-rev 44s linear infinite;
+}
+@keyframes spin-slow-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes sun-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* 三层漂移云 */
+.hero-cloud {
+  position: absolute;
+  left: 0;
+  filter: blur(0.5px) drop-shadow(0 6px 14px rgb(255 255 255 / 0.35));
+  opacity: 0.92;
+}
+.cloud-a {
+  top: 15%;
+  width: 210px;
+  animation: cloud-drift 82s linear infinite;
+}
+.cloud-b {
+  top: 36%;
+  width: 160px;
+  opacity: 0.78;
+  animation: cloud-drift 104s -34s linear infinite;
+}
+.cloud-c {
+  top: 64%;
+  width: 250px;
+  opacity: 0.6;
+  animation: cloud-drift 68s -52s linear infinite;
+}
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-32vw);
+  }
+  to {
+    transform: translateX(116vw);
+  }
+}
+
+
+/* 纸飞机：沿弧线横越天空（offset-path） */
+.hero-plane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  offset-path: path("M -90 300 C 280 130, 760 340, 1700 170");
+  offset-rotate: auto;
+  animation: plane-fly 19s linear infinite;
+  filter: drop-shadow(0 3px 4px rgb(58 54 48 / 0.15));
+}
+@keyframes plane-fly {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+
+/* 文案主体 */
+.hero-copy {
+  position: relative;
+  z-index: 10;
+  max-width: 46rem;
+  text-align: center;
+}
+.hero-eyebrow {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  opacity: 0;
+  animation: hero-fade 1s var(--ease-silk) 0.1s forwards;
+}
+.hero-title {
+  margin-top: 1rem;
+  font-size: clamp(3rem, 9vw, 6.4rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+  color: var(--color-ink);
+  text-shadow: 0 2px 34px rgb(255 255 255 / 0.6);
+}
+.hero-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.hero-letter {
+  display: inline-block;
+  opacity: 0;
+  animation: hero-letter-in 0.85s var(--ease-silk) both;
+}
+.hero-space {
+  display: inline-block;
+  width: 0.35em;
+}
+@keyframes hero-letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+    filter: blur(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+
+/* 手绘下划线：描边绘制 */
+.hero-underline {
+  margin-top: 0.5rem;
+  width: min(360px, 72%);
+}
+.hero-underline-path {
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation: hero-draw 1.5s var(--ease-silk) 1.2s forwards;
+}
+@keyframes hero-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hero-sub {
+  margin-top: 1.1rem;
+  font-size: clamp(1.15rem, 2.6vw, 1.6rem);
+  color: var(--color-ink-soft);
+  opacity: 0;
+  animation: hero-fade 1s var(--ease-silk) 1.8s forwards;
+}
+.hero-poem {
+  margin: 1.7rem auto 0;
+  max-width: 32rem;
+  font-size: 0.875rem;
+  line-height: 1.9;
+  color: var(--color-ink-soft);
+  opacity: 0;
+  animation: hero-fade 1s var(--ease-silk) 2.15s forwards;
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* 垂入时间线的光丝 */
+.hero-thread {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: 104px;
+  background: linear-gradient(
+    to bottom,
+    rgb(223 164 60 / 0),
+    rgb(223 164 60 / 0.6),
+    rgb(126 200 227 / 0.55)
+  );
+  box-shadow: 0 0 8px rgb(223 164 60 / 0.3);
+}
+.hero-thread-pulse {
+  position: absolute;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff, rgb(245 230 200 / 0.9) 45%, transparent 78%);
+  box-shadow: 0 0 10px 3px rgb(245 230 200 / 0.5);
+  opacity: 0;
+  animation: hero-thread-run 3.4s ease-in-out infinite;
+}
+@keyframes hero-thread-run {
+  0% {
+    top: -6%;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    top: 106%;
+    opacity: 0;
+  }
+}
+
+
+/* 滚动提示 */
+.hero-cue {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  transform: translateX(-50%);
+  opacity: 0;
+  animation: hero-fade 1s var(--ease-silk) 2.7s forwards;
+}
+.hero-cue-text {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--color-ink-soft);
+}
+.hero-cue-line {
+  width: 1px;
+  height: 34px;
+  transform-origin: top;
+  background: linear-gradient(to bottom, var(--color-ink-soft), transparent);
+  animation: cue-bob 1.8s ease-in-out infinite;
+}
+@keyframes cue-bob {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+
+/* ============================================================
+   第 5 轮 · 展览级设计语言（学方舟/终末地的 CSS 章法，浅色化）
+   大序号 / 角框 / 斜切 / EN 微标 / 三排版模式 / 虚拟滚动
+   ============================================================ */
+
+
+/* ---- Hero：夏日海岸 KV 底板（肯·伯恩斯缓漂，上下渐隐融入旅程天幕） ---- */
+.hero-kv {
+  position: absolute;
+  inset: 0;
+  background-image: url(/art/hero-kv.webp);
+  background-size: cover;
+  background-position: center bottom;
+  opacity: 0.92;
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 78%, transparent 99%);
+  animation: hero-kv-drift 46s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes hero-kv-drift {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(0, -1.6%, 0);
+  }
+}
+
+/* ---- Hero 3D 层：漂浮贴纸星画布 ---- */
+.hero-3d {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.hero-3d canvas {
+  display: block;
+}
+
+
+/* ---- 入展过渡带：叠进 Hero 底部的暖雾桥，消灭截断线 ---- */
+.enter-band {
+  position: relative;
+  /* 不开 z-index：保持根层叠上下文，garland 的 multiply 才能融进 Hero/天幕 */
+  margin-top: -24svh; /* 拉进 Hero 底部，与 KV 的渐隐区重叠 */
+  padding-top: 9svh;
+  pointer-events: none;
+  /* 与 .hero-bottom-warm 同色衔接：Hero 底缘上下同为暖沙色，截面消失 */
+  background: linear-gradient(to bottom, rgb(242 226 194 / 0.85), rgb(244 231 205 / 0.4) 38%, rgb(242 226 194 / 0.6) 72%, transparent 92%);
+}
+
+/* Hero 底部暖沙色罩（在 KV 之上、文案之下）：收敛版，只暖化底缘 */
+.hero-bottom-warm {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24svh;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgb(244 231 205 / 0.3) 52%, rgb(242 226 194 / 0.72));
+}
+
+/* 暖 → 凉 的显式交接带：把 Hero 的暖沙色渐变进天幕的青蓝（包住筛选条与切换条） */
+.enter-wash {
+  background: linear-gradient(
+    to bottom,
+    rgb(242 226 194 / 0.72),
+    rgb(233 230 209 / 0.5) 34%,
+    rgb(208 230 237 / 0.26) 66%,
+    transparent 92%
+  );
+  padding-bottom: 1rem;
+}
+.enter-band .garland-divider {
+  margin-top: 0;
+}
+.enter-mist {
+  position: absolute;
+  inset: -14svh 0 0; /* 向上够进 Hero 底部渐隐区，重叠带更宽 */
+  background:
+    radial-gradient(58% 40% at 22% 30%, rgb(245 230 200 / 0.6), transparent 70%),
+    radial-gradient(50% 36% at 74% 16%, rgb(253 241 227 / 0.52), transparent 70%),
+    linear-gradient(to bottom, rgb(245 230 200 / 0.34), rgb(245 230 200 / 0.12) 40%, transparent 68%);
+  animation: mist-drift 26s ease-in-out infinite alternate;
+}
+@keyframes mist-drift {
+  from {
+    transform: translate3d(-1.6%, 0, 0);
+  }
+  to {
+    transform: translate3d(1.6%, -2.4%, 0);
+  }
+}
+
+
+/* ---- V2 Hero 品牌锁：贝壳 × 星 ---- */
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.hero-brand-dash {
+  width: 26px;
+  height: 1px;
+  background: rgb(47 58 59 / 0.4);
+}
+.hero-brand-icon {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 2px 3px rgb(47 58 59 / 0.18));
+}
+.hero-brand-text {
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  text-shadow: 0 1px 8px rgb(255 249 238 / 0.9);
+}
+
+
+/* ---- V2 03/05：邮票卡（首层 brief）+ 支链 + 筛选加辉 + 媒体立面 ---- */
+

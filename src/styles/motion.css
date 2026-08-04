@@ -1,0 +1,501 @@
+/* motion：进场 / 切换动画 / reduced-motion 与低动效降级 */
+
+/* ========== 滚动进场 ========== */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px) rotate(0.5deg) scale(0.985);
+  filter: blur(5px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s var(--ease-silk),
+    filter 0.8s ease;
+}
+.reveal-in {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+
+/* ========== B6. reduced-motion：关闭非必要动画 ========== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* ==================================================================
+   第 3 轮 · 酸橙 PV 气质注入（references/arknights-lime-pv/design-keyframes）
+   学色彩 / 构图 / 字效 / 组件节奏；不贴官方立绘。
+   各模块绑定不同帧气质：00 背景 · 01 相框 · 02 Hero/金句 ·
+   03/06 筛选徽章 · 04 游戏展签 · 07 空状态与光。
+   ================================================================== */
+
+
+/* KV 之上压一层柔光，保证标题可读 */
+.hero-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 42% at 50% 42%, rgb(253 241 227 / 0.34), transparent 70%),
+    linear-gradient(to bottom, rgb(168 212 232 / 0.18), transparent 34%, transparent 70%, rgb(30 34 48 / 0.12));
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-kv {
+    animation: none;
+  }
+}
+
+
+/* ---- 贝壳挂饰分隔：生成艺术，轻轻摇晃 ---- */
+.garland-divider {
+  height: clamp(110px, 16vw, 200px);
+  margin: -1.5rem auto 0.5rem;
+  max-width: 62rem;
+  background-image: url(/art/shell-garland.webp);
+  background-size: contain;
+  background-position: center top;
+  background-repeat: no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+  transform-origin: top center;
+  animation: garland-sway 8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes garland-sway {
+  from {
+    transform: rotate(-0.9deg);
+  }
+  to {
+    transform: rotate(0.9deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garland-divider {
+    animation: none;
+  }
+}
+
+
+/* ============================================================
+   蜿蜒星线（桌面端沉浸模式）：SVG 实测锚点串联
+   ============================================================ */
+.winding-thread {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+  overflow: visible;
+}
+@media (min-width: 640px) {
+  .winding-thread {
+    display: block;
+  }
+}
+.curve-main {
+  filter: drop-shadow(0 0 6px rgb(126 200 227 / 0.35));
+}
+.curve-star {
+  animation: curve-star-twinkle 3.8s ease-in-out infinite;
+}
+@keyframes curve-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.curve-bead {
+  filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.8));
+}
+.curve-pulse {
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.95)) drop-shadow(0 0 12px rgb(126 200 227 / 0.6));
+}
+@media (prefers-reduced-motion: reduce) {
+  .curve-star {
+    animation: none;
+    opacity: 0.75;
+  }
+  .curve-pulse {
+    display: none;
+  }
+}
+
+
+/* ---- Hero 视差退场：文案上浮消散，KV 反向下沉（差分） ---- */
+.hero-kv-parallax {
+  position: absolute;
+  inset: 0;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy {
+      animation: hero-copy-exit linear both;
+      animation-timeline: scroll();
+      animation-range: 0px 96svh;
+    }
+    .hero-kv-parallax {
+      /* 两段叠加：锚底缩放（景深）+ 后段淡出；绝不平移底边（hero 有 overflow:hidden，位移会把渐隐区裁成硬线） */
+      animation:
+        hero-kv-zoom linear both,
+        hero-kv-dim linear both;
+      animation-timeline: scroll(), scroll();
+      animation-range: 0px 100svh, 42svh 108svh;
+      transform-origin: 50% 100%;
+    }
+    .hero-3d {
+      animation: hero-part-fade linear both;
+      animation-timeline: scroll();
+      animation-range: 0px 70svh;
+    }
+    .hero-cue {
+      animation: hero-part-fade linear both;
+      animation-timeline: scroll();
+      animation-range: 0px 26svh;
+    }
+  }
+}
+@keyframes hero-copy-exit {
+  to {
+    transform: translateY(-16svh) scale(0.95);
+    opacity: 0;
+    filter: blur(5px);
+  }
+}
+@keyframes hero-kv-zoom {
+  to {
+    transform: scale(1.08);
+  }
+}
+@keyframes hero-kv-dim {
+  to {
+    opacity: 0.22;
+  }
+}
+@keyframes hero-part-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+
+/* ---- 视图切换：三种排版进场 ---- */
+.view-enter {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view-enter {
+    animation: view-in 0.52s var(--ease-silk) both;
+  }
+  /* 展廊行 / 索引行挂载即淡入（虚拟滚动自带逐行节奏） */
+  .g-row-anim {
+    animation: row-in 0.42s var(--ease-silk);
+  }
+  .idx-row {
+    animation: idx-in 0.3s ease-out;
+  }
+  /* 筛选徽章首次入场逐个弹出 */
+  .filter-chip {
+    animation: chip-pop 0.42s var(--ease-silk) both;
+  }
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(6px);
+  }
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes idx-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes chip-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+}
+
+
+/* ============================================================
+   第 5.5 轮 · 验收修复与补强
+   ============================================================ */
+
+
+/* ============================================================
+   Phase 3 · 星图 STELLAR
+   ============================================================ */
+.stellar-stage {
+  position: relative;
+  height: min(78vh, 840px);
+  min-height: 480px;
+  overflow: hidden;
+  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+  border: 1px solid rgb(143 168 216 / 0.25);
+  background:
+    radial-gradient(90% 70% at 50% 30%, rgb(43 58 108 / 0.55), transparent 75%),
+    linear-gradient(180deg, #101a3a, #0b1129 55%, #070b1d);
+  box-shadow: 0 40px 120px -40px rgb(7 11 29 / 0.8);
+}
+.stellar-canvas {
+  position: absolute;
+  inset: 0;
+}
+.stellar-canvas canvas {
+  display: block;
+}
+.stellar-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgb(203 213 225 / 0.7);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  animation: stellar-breathe 1.6s ease-in-out infinite;
+}
+@keyframes stellar-breathe {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.stellar-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.2rem;
+  pointer-events: none;
+  border-bottom: 1px solid rgb(143 168 216 / 0.16);
+  background: linear-gradient(to bottom, rgb(7 11 29 / 0.55), transparent);
+}
+.stellar-title {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgb(203 213 225 / 0.9);
+}
+.stellar-title i {
+  font-style: normal;
+  opacity: 0.45;
+}
+.stellar-hint {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: rgb(203 213 225 / 0.5);
+}
+@media (max-width: 639px) {
+  .stellar-hint {
+    display: none;
+  }
+}
+.stellar-legend {
+  position: absolute;
+  left: 1.2rem;
+  bottom: 0.9rem;
+  display: flex;
+  gap: 1rem;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: rgb(203 213 225 / 0.72);
+  pointer-events: none;
+}
+.stellar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.stellar-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  display: inline-block;
+}
+.stellar-legend-line i {
+  width: 16px;
+  height: 1.5px;
+  border-radius: 0;
+  background: #f0cf8a;
+}
+.stellar-tip {
+  position: absolute;
+  z-index: 5;
+  max-width: 220px;
+  padding: 0.45rem 0.75rem;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e8edf6;
+  background: rgb(7 11 29 / 0.86);
+  border: 1px solid rgb(143 168 216 / 0.35);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  pointer-events: none;
+}
+.stellar-tip b {
+  color: #f0cf8a;
+  font-family: var(--font-display);
+  font-weight: 600;
+  margin-right: 0.3em;
+}
+.stellar-tip small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgb(203 213 225 / 0.55);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stellar-loading {
+    animation: none;
+  }
+}
+
+
+/* ============================================================
+   V2 · 02 挑线台：票根 / 吊牌 / 季节星 / 极简页签
+   ============================================================ */
+
+
+/* ---- V2 06 页脚：星座闭环 ---- */
+.footer-constellation {
+  display: block;
+  width: min(680px, 88vw);
+  margin: 0 auto;
+  overflow: visible;
+}
+.footer-note {
+  display: inline-block;
+  margin-top: 1.6rem;
+  padding: 0.55rem 1.4rem;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: rgb(47 58 59 / 0.85);
+  background: rgb(246 236 221 / 0.92);
+  box-shadow: 0 6px 22px -8px rgb(0 0 0 / 0.5);
+  transform: rotate(-1.6deg);
+  clip-path: polygon(2% 8%, 98% 0, 100% 88%, 0 100%);
+}
+.footer-shell {
+  position: relative;
+  margin-top: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.footer-shell-thread {
+  width: 1.5px;
+  height: 64px;
+  background: linear-gradient(to bottom, #f0cf8a, rgb(240 207 138 / 0.15));
+}
+.footer-shell-icon {
+  width: 46px;
+  height: 46px;
+  filter:
+    drop-shadow(0 0 10px rgb(240 207 138 / 0.65))
+    drop-shadow(0 0 26px rgb(240 207 138 / 0.35));
+  animation: shell-glow 4.5s ease-in-out infinite;
+}
+@keyframes shell-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 10px rgb(240 207 138 / 0.65)) drop-shadow(0 0 26px rgb(240 207 138 / 0.35));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgb(240 207 138 / 0.9)) drop-shadow(0 0 36px rgb(240 207 138 / 0.5));
+  }
+}
+.footer-nav-btn {
+  padding: 0.25rem 0.3rem;
+  transition: color 0.25s var(--ease-silk);
+  border-bottom: 1px solid transparent;
+}
+.footer-nav-btn:hover {
+  color: var(--color-sun);
+  border-color: rgb(243 198 91 / 0.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-shell-icon {
+    animation: none;
+  }
+}
+
+
+/* ============================================================
+   第 9 轮 · 低动效模式（?motion=low / localStorage ols-motion=low）
+   隐藏非关键循环动画；WindingThread 主线与必要入场保留
+   ============================================================ */
+html[data-motion='low'] .thread-pulse,
+html[data-motion='low'] .curve-pulse,
+html[data-motion='low'] .hero-twinkle,
+html[data-motion='low'] .hero-rays,
+html[data-motion='low'] .hero-plane {
+  display: none !important;
+}
+html[data-motion='low'] .hero-kv,
+html[data-motion='low'] .garland-divider,
+html[data-motion='low'] .enter-mist,
+html[data-motion='low'] .curve-star,
+html[data-motion='low'] .footer-shell-icon,
+html[data-motion='low'] .bgm-note-on,
+html[data-motion='low'] .hero-sun-rays {
+  animation: none !important;
+}
+html[data-motion='low'] .reveal {
+  transition: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+
+/* ---- reduced-motion：展廊/索引/弹层动画降级 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .g-card,
+  .g-card__cover img,
+  .g-card__frame::before,
+  .g-card__frame::after,
+  .idx-row,
+  .idx-row::before,
+  .detail-scrim,
+  .detail-panel {
+    transition: none !important;
+    animation: none !important;
+  }
+  .g-card:hover {
+    transform: none;
+  }
+}

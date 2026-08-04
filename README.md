@@ -39,6 +39,15 @@ pnpm preview      # 本地预览构建产物
 
 ---
 
+## 第 10 轮 · 工程可维护性 + DEV 素材闭环
+
+- **样式分层**：`src/index.css`（3114 行巨文件）拆为 `src/styles/`——`tokens.css`（V2 色板/字体/缓动）→ `base.css`（body/选区/颗粒/溢出兜底）→ `hero.css`（首屏/天幕/过渡带）→ `timeline.css`（丝线/蛇形/邮票卡/年份分节）→ `skins.css`（展柜与皮肤工艺）→ `components.css`（挑线台/媒体/相框/页脚/积木）→ `views.css`（展廊/索引/星图/弹层）→ `motion.css`（进场/降级），入口 `styles/index.css` 统一 `@import`。约定：**改颜色去 tokens.css，改皮肤去 skins.css**。拆分用 `scripts/split-css.mjs` 完成并人工修补（死代码 .view-switch/.hero-orbit 同步清除）；回归截图逐区核对无走样
+- **DEV 图片上传**：编辑器 photos src / embeds poster 旁有「上传图片」——`POST /__editor/upload`（仅 dev，apply:'serve'）落盘 `public/photos/user/`（时间戳+hash 安全名、jpg/png/webp/gif、5MB 上限、禁路径穿越），成功自动回填路径并出缩略图。**上传的图要随 git commit 才能上 Pages**
+- **分享元信息配置化**：`vite.config.ts` 的 `siteMeta` 插件在构建时注入 `%OLS_SITE_URL%`——设 `VITE_SITE_URL=https://你的域名` 则 og:url/og:image 输出绝对地址，不设则相对路径；默认分享图 `public/art/og-cover.jpg`（1200×630，由 Hero KV 裁出）
+- **运营文档**：[docs/如何添加记忆.md](docs/如何添加记忆.md) 新增「本地上传」「从样例迁到真实节点」清单（含样例 id 对照表）
+
+---
+
 ## 第 9 轮 · 内容运营与编辑器
 
 - **编辑器补全**：density（compact/standard/feature）下拉、embeds 的 poster 字段、复制节点、id 可编辑、保存前校验（缺标题/日期错/id 重复阻止保存）；e2e 实测新增→编辑→保存→落盘→校验拦截全通
@@ -234,9 +243,18 @@ scripts/gen-photos.sh         第 5 轮：codex 批量生成节点相纸
 scripts/optimize-art.mjs      sharp 压缩：art/src → public/art + public/photos（webp）
 art/src/                      生成艺术原图（png，webp 由 optimize-art.mjs 产出）
 src/
+  styles/                 样式分层（第 10 轮拆分；入口 index.css 统一 @import）
+    tokens.css            V2 色板/字体/缓动（改颜色只动这里）
+    base.css              body/选区/颗粒/溢出兜底
+    hero.css              首屏电影场景/天幕/过渡带/品牌锁
+    timeline.css          丝线/蛇形星线/邮票齿孔卡/年份分节/序号
+    skins.css             展柜底盘与皮肤材料工艺（改皮肤只动这里）
+    components.css        挑线台/媒体立面/相框/页脚星座/空状态/BGM/积木
+    views.css             展廊/索引/星图/详情弹层
+    motion.css            进场/切换动画/reduced-motion 与低动效降级
   types/moment.ts         Moment 数据模型（含 skin / modules / 音乐 / 游戏字段）
   data/moments.json       节点数据（编辑器保存即写这里）
-  utils/                  筛选派生 / 稳定伪随机 / stress 压测合成
+  utils/                  筛选派生 / 稳定伪随机 / stress 压测 / 低动效
   views/                  排版系统（第 5/6/7 轮）
     viewMode.ts           四模式 + localStorage/URL 同步 + 断点/斜杠日期/序号工具
     GalleryView.tsx       展廊网格（@tanstack/react-virtual 窗口虚拟滚动）

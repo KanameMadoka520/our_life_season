@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import type { Embed, Moment, MomentLink, Photo } from '../types/moment'
 import { SEASON_LABELS, TYPE_LABELS, type MomentType, type SeasonTone } from '../types/moment'
 import { SKIN_NAMES } from '../presentation/skins/registry'
+import { uploadImage } from './api'
 
 interface Props {
   value: Moment
@@ -36,6 +38,59 @@ function ListInput({ value, onChange, placeholder }: { value: string[]; onChange
         )
       }
     />
+  )
+}
+
+/** 图片上传按钮（仅 DEV）：选择 → 上传 → 回填路径 */
+function UploadButton({ onDone }: { onDone: (path: string) => void }) {
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  return (
+    <span className="inline-flex items-center gap-2">
+      <label className="cursor-pointer rounded-md border border-thread bg-white/70 px-2.5 py-1.5 text-xs text-ink-soft hover:border-ink-soft">
+        {busy ? '上传中…' : '上传图片'}
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          className="hidden"
+          disabled={busy}
+          onChange={async (e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (!file) return
+            setBusy(true)
+            setErr('')
+            try {
+              onDone(await uploadImage(file))
+            } catch (ex) {
+              setErr(String(ex instanceof Error ? ex.message : ex))
+            } finally {
+              setBusy(false)
+            }
+          }}
+        />
+      </label>
+      {err && <span className="text-[11px] text-red-800/80">{err}</span>}
+    </span>
+  )
+}
+
+/** 路径输入 + 上传 + 缩略预览 */
+function ImagePathInput({
+  value,
+  onChange,
+  placeholder,
+}: {
+  value: string
+  onChange: (v: string) => void
+  placeholder?: string
+}) {
+  return (
+    <span className="flex items-center gap-2">
+      {value && <img src={value} alt="" className="h-10 w-14 shrink-0 rounded border border-thread object-cover" />}
+      <input className={input} value={value} placeholder={placeholder ?? '/photos/xxx.webp'} onChange={(e) => onChange(e.target.value)} />
+      <UploadButton onDone={onChange} />
+    </span>
   )
 }
 
@@ -180,11 +235,10 @@ export default function MomentForm({ value: m, onChange }: Props) {
           </div>
           <input className={input} value={e.url} placeholder="原始链接 url" onChange={(ev) => setRow<Embed>('embeds', i, { url: ev.target.value })} />
           <input className={input} value={e.title ?? ''} placeholder="标题（可选）" onChange={(ev) => setRow<Embed>('embeds', i, { title: ev.target.value || undefined })} />
-          <input
-            className={input}
+          <ImagePathInput
             value={e.poster ?? ''}
             placeholder="首帧 poster（/photos/xxx.webp，留空用首张相纸兜底）"
-            onChange={(ev) => setRow<Embed>('embeds', i, { poster: ev.target.value || undefined })}
+            onChange={(v) => setRow<Embed>('embeds', i, { poster: v || undefined })}
           />
         </div>
       ))}
@@ -208,12 +262,16 @@ export default function MomentForm({ value: m, onChange }: Props) {
       </button>
 
       {/* ---- photos ---- */}
-      <p className="mt-6 border-t border-thread/70 pt-3 text-[11px] tracking-wider text-ink-soft">相纸 photos（src 填 /photos/… 路径）</p>
+      <p className="mt-6 border-t border-thread/70 pt-3 text-[11px] tracking-wider text-ink-soft">
+        相纸 photos（填 /photos/… 路径，或点「上传图片」自动落盘 public/photos/user/）
+      </p>
       {m.photos.map((p, i) => (
         <div key={i} className="mt-2 space-y-2 rounded-lg border border-thread/60 p-2.5">
           <div className="flex gap-2">
             <input className={`${input} w-28`} value={p.id} placeholder="id" onChange={(ev) => setRow<Photo>('photos', i, { id: ev.target.value })} />
-            <input className={input} value={p.src} placeholder="/photos/xxx.svg" onChange={(ev) => setRow<Photo>('photos', i, { src: ev.target.value })} />
+            <span className="flex-1">
+              <ImagePathInput value={p.src} onChange={(v) => setRow<Photo>('photos', i, { src: v })} />
+            </span>
             <button className="shrink-0 text-xs text-red-800/70 hover:text-red-800" onClick={() => delRow('photos', i)}>
               删除
             </button>

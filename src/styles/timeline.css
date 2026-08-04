@@ -1,0 +1,363 @@
+/* timeline：丝线串珠 / 蛇形星线 / 邮票齿孔卡 / 年份分节 / 序号 */
+
+/* ========== B2. 时间线丝线 & 串珠 ========== */
+
+.thread-silk {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(223 164 60 / 0.55) 6%,
+    rgb(205 189 159 / 0.8) 30%,
+    rgb(126 200 227 / 0.65) 62%,
+    rgb(126 200 227 / 0.85) 88%,
+    transparent
+  );
+  box-shadow: 0 0 12px rgb(126 200 227 / 0.3);
+}
+
+
+/* 顺着串线往下跑的光点（萤火） */
+.thread-pulse {
+  position: absolute;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff, rgb(126 200 227 / 0.9) 45%, transparent 78%);
+  box-shadow: 0 0 10px 3px rgb(126 200 227 / 0.45);
+  opacity: 0;
+  animation: thread-run 9.6s linear infinite;
+}
+@keyframes thread-run {
+  0% {
+    top: -1.5%;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    top: 101.5%;
+    opacity: 0;
+  }
+}
+
+.bead {
+  position: absolute;
+  height: 11px;
+  width: 11px;
+  border-radius: 9999px;
+  background: var(--accent, #a89f92);
+  box-shadow:
+    0 0 0 3.5px rgb(255 255 255 / 0.82),
+    0 0 14px 3px color-mix(in srgb, var(--accent, #a89f92) 60%, transparent);
+}
+.bead::after {
+  /* 克制的呼吸光晕 */
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--accent, #a89f92) 55%, transparent);
+  animation: bead-breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes bead-breathe {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.7;
+  }
+}
+
+
+/* ---- 性能：屏外卡片交给浏览器跳过渲染（沉浸模式） ---- */
+.cv-hint {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+.en-micro {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+
+/* ---- ghost 大序号：展品编号感 ---- */
+.ghost-no {
+  position: absolute;
+  top: -1.9rem;
+  z-index: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 6vw, 4.6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1.2px color-mix(in srgb, var(--accent, #a89f92) 62%, transparent);
+  opacity: 0.6;
+  pointer-events: none;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 639px) {
+  .ghost-no {
+    left: -1.55rem;
+    font-size: 1.9rem;
+    top: -1rem;
+  }
+}
+@media (min-width: 640px) {
+  /* 蜿蜒摆位：ghost 序号贴在卡片外侧上角（远离线的那边） */
+  .ghost-no--curve-l {
+    left: -0.9rem;
+  }
+  .ghost-no--curve-r {
+    right: -0.9rem;
+  }
+}
+
+
+/* ---- 年份分节柔光罩调低，让生成插画透出来 ---- */
+.year-divider__art::before {
+  background: linear-gradient(
+    90deg,
+    rgb(250 247 241 / 0.8),
+    rgb(250 247 241 / 0.42) 30%,
+    rgb(250 247 241 / 0.3) 50%,
+    rgb(250 247 241 / 0.42) 70%,
+    rgb(250 247 241 / 0.8)
+  );
+}
+
+
+/* ---- ghost 序号再大胆一点 ---- */
+.ghost-no {
+  opacity: 0.72;
+  -webkit-text-stroke-width: 1.4px;
+}
+
+
+/* ---- 蛇形行内的垂直抖动（仅桌面；移动端平铺） ---- */
+.row-jitter {
+  margin-top: 0;
+}
+@media (min-width: 640px) {
+  .row-jitter {
+    margin-top: var(--jy, 0px);
+  }
+}
+
+
+/* ---- 窄卡容器查询：蛇形 4 卡行（22.5%）里皮肤不挤炸 ---- */
+.tilt-box {
+  container-type: inline-size;
+}
+@container (max-width: 320px) {
+  .exhibit {
+    padding: 1rem 1.05rem !important;
+    border-radius: 14px;
+  }
+  .moment-title {
+    font-size: 1.12rem !important;
+    line-height: 1.42 !important;
+  }
+  .skin-game-poster .moment-title {
+    font-size: 1.18rem !important;
+  }
+  .skin-music-vinyl.exhibit > header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+  }
+  .vinyl-disc {
+    width: 50px;
+  }
+  .photo-frame {
+    height: 9.5rem !important;
+  }
+  .layout-hero-media .photo-frame,
+  .layout-media-first .photo-frame {
+    height: 11rem !important;
+  }
+  .cinema-plate {
+    padding: 16px 14px 14px;
+  }
+  .track-meta {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+}
+
+
+/* ============================================================
+   全站动画层：入展视差 / 暖雾过渡带 / 视图切换 / 组件入场
+   （全部尊重 prefers-reduced-motion）
+   ============================================================ */
+
+
+/* 邮票齿孔边（仅沉浸首层卡）：细孔密排，读作邮票齿而非波点 */
+.exhibit--brief {
+  --perf: 2.4px;
+  padding: calc(1.4rem + var(--perf)) calc(1.5rem + var(--perf));
+  -webkit-mask:
+    radial-gradient(circle var(--perf), transparent var(--perf), #fff calc(var(--perf) + 0.5px)) calc(var(--perf) * -1.9) calc(var(--perf) * -1.9) / calc(var(--perf) * 3.8) calc(var(--perf) * 3.8),
+    linear-gradient(#fff 0 0) content-box no-repeat;
+  mask:
+    radial-gradient(circle var(--perf), transparent var(--perf), #fff calc(var(--perf) + 0.5px)) calc(var(--perf) * -1.9) calc(var(--perf) * -1.9) / calc(var(--perf) * 3.8) calc(var(--perf) * 3.8),
+    linear-gradient(#fff 0 0) content-box no-repeat;
+}
+@media (min-width: 640px) {
+  .exhibit--brief {
+    padding: calc(1.55rem + var(--perf)) calc(1.7rem + var(--perf));
+  }
+}
+
+/* 邮票边与 hover 抬起共处：mask 会吃掉 box-shadow 外沿，用更强投影补 */
+.exhibit--brief:hover {
+  transform: translateY(-3px);
+}
+
+
+/* brief 首层封面 */
+.brief-cover {
+  position: relative;
+  margin-top: 0.9rem;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid rgb(47 58 59 / 0.12);
+}
+.brief-cover img {
+  width: 100%;
+  aspect-ratio: 21 / 9;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease-silk);
+}
+.brief-cover--feature img {
+  aspect-ratio: 16 / 9;
+}
+.exhibit:hover .brief-cover img {
+  transform: scale(1.035);
+}
+.brief-cover figcaption {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.5rem;
+  padding: 0.15rem 0.6rem;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: #fffaf2;
+  background: rgb(47 58 59 / 0.55);
+  border-radius: 9999px;
+}
+
+/* density：compact 收紧；feature 标题更大 */
+.density-compact.exhibit {
+  padding: calc(1rem + var(--perf)) calc(1.15rem + var(--perf));
+}
+.density-compact .moment-title {
+  font-size: 1.15rem !important;
+}
+.density-feature .moment-title {
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem) !important;
+}
+
+
+/* 展开记忆 ↗ */
+.brief-open {
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  color: var(--color-coral);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--color-coral) 45%, transparent);
+  padding-bottom: 1px;
+  transition:
+    border-color 0.25s,
+    gap 0.25s;
+}
+.brief-open:hover {
+  border-color: var(--color-coral);
+}
+
+
+/* Stellar 支链（第二阅读层：白昼 8–18%，暮色自然提亮） */
+.curve-branch {
+  stroke: #7ec8e3;
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  opacity: 0.22;
+}
+
+
+/* 筛选激活：主线加辉（线仍然连着，而且更亮） */
+.winding-thread--boost .curve-main {
+  stroke-width: 3;
+  filter: drop-shadow(0 0 10px rgb(240 207 138 / 0.7));
+}
+.winding-thread--boost .curve-glow {
+  opacity: 0.36;
+}
+.winding-thread--boost .curve-branch {
+  opacity: 0.4;
+}
+
+
+/* ---- 年份分节：季节插画横幅（斜切 + 中央透光让丝线穿过去） ---- */
+.year-divider {
+  position: relative;
+  padding: 0.4rem 0;
+}
+.year-divider__art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 108px;
+  padding: 1.1rem 1.6rem;
+  background-size: cover;
+  background-position: center;
+  clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+  isolation: isolate;
+}
+.year-divider__year {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+.year-divider__label {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--color-ink-soft);
+  text-transform: uppercase;
+}
+.year-divider__label i,
+.detail-no i {
+  font-style: normal;
+  opacity: 0.45;
+}
+.year-divider__count {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--color-ink-soft);
+  border: 1px solid rgb(58 54 48 / 0.22);
+  padding: 0.3rem 0.7rem;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: rgb(250 247 241 / 0.55);
+}
+@media (max-width: 639px) {
+  .year-divider__count {
+    display: none;
+  }
+}

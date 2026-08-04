@@ -1,0 +1,33 @@
+/* base：html/body/选区/纸面颗粒/全局溢出兜底 */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: #a8d4e8; /* 旅程顶端的天蓝，overscroll 也延续 */
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgb(223 164 60 / 0.25);
+}
+
+/* 纸面颗粒（全局氛围底层） */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(58 54 48 / 0.035) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* 蛇形 U 形弯会甩出容器，全局裁掉横向溢出（不产生横向滚动条） */
+html,
+body {
+  overflow-x: clip;
+}
