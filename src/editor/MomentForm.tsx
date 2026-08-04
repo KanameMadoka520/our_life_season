@@ -92,6 +92,13 @@ export default function MomentForm({ value: m, onChange }: Props) {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
+        <Field label="密度 density（首层预算）">
+          <select className={input} value={m.density ?? 'standard'} onChange={(e) => set('density', e.target.value as Moment['density'])}>
+            <option value="compact">compact · 简签（无媒体）</option>
+            <option value="standard">standard · 标准</option>
+            <option value="feature">feature · 主推（大图/媒体）</option>
+          </select>
+        </Field>
         <Field label="版式 layout">
           <select className={input} value={m.layout ?? ''} onChange={(e) => set('layout', (e.target.value || undefined) as Moment['layout'])}>
             {['', 'standard', 'hero-media', 'media-first', 'compact'].map((l) => (
@@ -101,10 +108,11 @@ export default function MomentForm({ value: m, onChange }: Props) {
             ))}
           </select>
         </Field>
-        <Field label="强调色 accent（可选）">
-          <input className={input} value={m.accent ?? ''} placeholder="#dfa43c" onChange={(e) => set('accent', e.target.value || undefined)} />
-        </Field>
       </div>
+
+      <Field label="强调色 accent（可选）">
+        <input className={input} value={m.accent ?? ''} placeholder="#dfa43c" onChange={(e) => set('accent', e.target.value || undefined)} />
+      </Field>
 
       <Field label="一句话 summary">
         <textarea className={`${input} min-h-16`} value={m.summary} onChange={(e) => set('summary', e.target.value)} />
@@ -172,6 +180,12 @@ export default function MomentForm({ value: m, onChange }: Props) {
           </div>
           <input className={input} value={e.url} placeholder="原始链接 url" onChange={(ev) => setRow<Embed>('embeds', i, { url: ev.target.value })} />
           <input className={input} value={e.title ?? ''} placeholder="标题（可选）" onChange={(ev) => setRow<Embed>('embeds', i, { title: ev.target.value || undefined })} />
+          <input
+            className={input}
+            value={e.poster ?? ''}
+            placeholder="首帧 poster（/photos/xxx.webp，留空用首张相纸兜底）"
+            onChange={(ev) => setRow<Embed>('embeds', i, { poster: ev.target.value || undefined })}
+          />
         </div>
       ))}
       <button className="mt-2 text-xs text-ink-soft underline underline-offset-4 hover:text-ink" onClick={() => addRow<Embed>('embeds', { platform: 'bilibili', url: '' })}>

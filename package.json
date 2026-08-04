@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "gen:photos": "node scripts/generate-photos.mjs"
+    "gen:photos": "node scripts/generate-photos.mjs",
+    "check:moments": "node scripts/check-moments.mjs",
+    "optimize:art": "node scripts/optimize-art.mjs"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.14.9",

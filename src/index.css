@@ -3086,3 +3086,29 @@ body {
     animation: none;
   }
 }
+
+/* ============================================================
+   第 9 轮 · 低动效模式（?motion=low / localStorage ols-motion=low）
+   隐藏非关键循环动画；WindingThread 主线与必要入场保留
+   ============================================================ */
+html[data-motion='low'] .thread-pulse,
+html[data-motion='low'] .curve-pulse,
+html[data-motion='low'] .hero-twinkle,
+html[data-motion='low'] .hero-rays,
+html[data-motion='low'] .hero-plane {
+  display: none !important;
+}
+html[data-motion='low'] .hero-kv,
+html[data-motion='low'] .garland-divider,
+html[data-motion='low'] .enter-mist,
+html[data-motion='low'] .curve-star,
+html[data-motion='low'] .footer-shell-icon,
+html[data-motion='low'] .bgm-note-on,
+html[data-motion='low'] .hero-sun-rays {
+  animation: none !important;
+}
+html[data-motion='low'] .reveal {
+  transition: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}

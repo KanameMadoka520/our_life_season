@@ -39,6 +39,15 @@ pnpm preview      # 本地预览构建产物
 
 ---
 
+## 第 9 轮 · 内容运营与编辑器
+
+- **编辑器补全**：density（compact/standard/feature）下拉、embeds 的 poster 字段、复制节点、id 可编辑、保存前校验（缺标题/日期错/id 重复阻止保存）；e2e 实测新增→编辑→保存→落盘→校验拦截全通
+- **运营样板**：非法占位 bvid（`BV1snow2024demo`）换成结构合法的可播放演示号；9 条节点 density/poster 齐全；新增 `pnpm check:moments` 校验脚本（必填/日期/枚举/bvid 结构/路径约定，失败非 0 退出）
+- **运营文档**：[docs/如何添加记忆.md](docs/如何添加记忆.md)——字段对照、density 选用、poster/图片约定、bvid 与不自动播说明
+- **低动效模式**：`?motion=low`（localStorage 记忆，`?motion=full` 恢复）或系统 reduced-motion——粒子数量降至 ~40%、关流星/萤火/光带/纸飞机、Hero3D 不挂载、reveal 直出；WindingThread 主线与必要入场保留。至此「循环动画总量审计」完成：全站循环动画均在三档（完整 / low / reduce）之一下运行
+
+---
+
 ## 第 8 轮 · V2 对照验收补洞
 
 逐屏对照六张设计稿验收（表：`references/codex-visual-audit/GAP_V2_IMPLEMENTATION.md`），修掉 P0/P1：
@@ -195,14 +204,15 @@ pnpm preview      # 本地预览构建产物
 
 ## 本地编辑器（仅开发环境）
 
-工作流：`pnpm dev` → 左下角「✎ 编辑记忆」→ 新增 / 编辑 / 删除 → **保存到 moments.json** → `git commit && push` → CF Pages 自动构建上线。
+工作流：`pnpm dev` → 左下角「✎ 编辑记忆」→ 新增 / 复制 / 编辑 / 删除 → **保存到 moments.json** → `git commit && push` → CF Pages 自动构建上线。
 
-- 可编辑：全部基础字段、皮肤/版式/强调色、音乐与游戏字段、embeds / links / photos 条目、customCss 与 modules JSON
-- 「导出备份」可下载当前 JSON
-- 「放弃改动」回到磁盘上的状态
+- 可编辑：全部基础字段、**density**、皮肤/版式/强调色、音乐与游戏字段、embeds（含 **poster**）/ links / photos 条目、customCss 与 modules JSON；id 可改（保存前校验唯一性）
+- 保存前校验：缺标题 / 日期格式错 / id 空或重复时阻止保存并提示
+- 「导出备份」可下载当前 JSON；「放弃改动」回到磁盘上的状态
 - 实现：`vite.config.ts` 里的 dev-only 中间件 `PUT /__editor/moments`（校验必要字段后 pretty-print 写入，**只允许写这一个路径**，`apply: 'serve'` 保证生产构建不注册）
 - 编辑器 UI 只在 `import.meta.env.DEV` 下渲染，**生产产物不含编辑入口与写盘能力**
 - 保存成功后页面状态即时同步；HMR 也会感知 JSON 变化
+- 完整运营文档：[docs/如何添加记忆.md](docs/如何添加记忆.md)；保存前可跑 `pnpm check:moments` 自检
 
 ## 相纸素材
 

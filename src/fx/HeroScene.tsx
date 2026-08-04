@@ -1,6 +1,7 @@
 import { Suspense, lazy, useMemo } from 'react'
+import { isLowMotion } from '../utils/motion'
 
-/** 3D 艺术层：代码分包，仅桌面端且无 reduced-motion 时挂载 */
+/** 3D 艺术层：代码分包，仅桌面端且非低动效时挂载 */
 const Hero3D = lazy(() => import('./Hero3D'))
 
 const WORDS = ['Our', 'Life', 'Season']
@@ -46,9 +47,7 @@ function Title() {
  */
 export default function HeroScene() {
   const enable3D = useMemo(
-    () =>
-      window.matchMedia('(min-width: 1024px)').matches &&
-      window.matchMedia('(prefers-reduced-motion: no-preference)').matches,
+    () => window.matchMedia('(min-width: 1024px)').matches && !isLowMotion(),
     [],
   )
   return (

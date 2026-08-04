@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { isLowMotion } from '../utils/motion'
 
 interface Mote {
   x: number
@@ -36,6 +37,7 @@ export default function ParticleCanvas() {
     if (!ctx) return
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const low = isLowMotion() // reduced 或 ?motion=low：粒子减半、无流星、无视差
     let w = 0
     let h = 0
     let raf = 0
@@ -55,7 +57,8 @@ export default function ParticleCanvas() {
     }
 
     const seed = () => {
-      const n = Math.round(Math.min(88, Math.max(46, (w * h) / 26000)))
+      let n = Math.round(Math.min(88, Math.max(46, (w * h) / 26000)))
+      if (low) n = Math.round(n / 2.4)
       motes = Array.from({ length: n }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -92,11 +95,11 @@ export default function ParticleCanvas() {
         if (m.x < -8) m.x = w + 8
         else if (m.x > w + 8) m.x = -8
         const alpha = 0.16 + 0.34 * (0.5 + 0.5 * Math.sin(m.phase))
-        drawMote(m, alpha, px * 42 * m.depth, py * 26 * m.depth)
+        drawMote(m, alpha, low ? 0 : px * 42 * m.depth, low ? 0 : py * 26 * m.depth)
       }
 
-      // 流星：斜划而过的光痕
-      if (t > nextShoot) {
+      // 流星：斜划而过的光痕（低动效关闭）
+      if (!low && t > nextShoot) {
         shoots.push({
           x: w * (0.15 + Math.random() * 0.7),
           y: h * (0.04 + Math.random() * 0.4),

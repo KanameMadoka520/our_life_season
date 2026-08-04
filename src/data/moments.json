@@ -161,9 +161,9 @@
     "embeds": [
       {
         "platform": "bilibili",
-        "bvid": "BV1snow2024demo",
+        "bvid": "BV1xx411c7mU",
         "url": "https://www.bilibili.com/video/BV1snow2024demo",
-        "title": "《雪夜电台》完整 MV（占位 bvid，请替换）",
+        "title": "《雪夜电台》完整 MV（演示占位，请替换为正式 BV 号）",
         "poster": "/photos/snow-1.webp"
       }
     ],

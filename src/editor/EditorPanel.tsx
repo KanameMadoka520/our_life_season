@@ -28,6 +28,20 @@ function newMoment(): Moment {
 
 type Status = { kind: 'ok' | 'err' | 'busy'; text: string } | null
 
+/** 保存前校验：返回错误列表（空数组 = 可保存） */
+function validate(list: Moment[]): string[] {
+  const errs = new Set<string>()
+  const seen = new Set<string>()
+  for (const m of list) {
+    if (!m.id.trim()) errs.add('存在空 id 的节点')
+    if (seen.has(m.id)) errs.add(`id 重复：${m.id}`)
+    seen.add(m.id)
+    if (!m.title.trim()) errs.add(`「${m.id}」缺标题`)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(m.date) || Number.isNaN(Date.parse(m.date))) errs.add(`「${m.id}」日期须为 YYYY-MM-DD`)
+  }
+  return [...errs]
+}
+
 /** 本地开发编辑器（仅 DEV 渲染）：增删改 → 保存写回 src/data/moments.json */
 export default function EditorPanel({ moments, onSaved, onClose }: Props) {
   const [draft, setDraft] = useState<Moment[]>(() => JSON.parse(JSON.stringify(moments)))
@@ -37,6 +51,7 @@ export default function EditorPanel({ moments, onSaved, onClose }: Props) {
   const sorted = useMemo(() => [...draft].sort((a, b) => b.date.localeCompare(a.date)), [draft])
   const selected = draft.find((m) => m.id === selectedId) ?? null
   const dirty = JSON.stringify(draft) !== JSON.stringify(moments)
+  const errors = useMemo(() => validate(draft), [draft])
 
   const notify = (s: Status) => {
     setStatus(s)
@@ -51,6 +66,21 @@ export default function EditorPanel({ moments, onSaved, onClose }: Props) {
     setSelectedId(m.id)
   }
 
+  const dupNode = (id: string) => {
+    const target = draft.find((m) => m.id === id)
+    if (!target) return
+    const copy = JSON.parse(JSON.stringify(target)) as Moment
+    copy.id = `${target.id}-copy-${Date.now().toString(36)}`
+    copy.title = `${target.title}（副本）`
+    setDraft((d) => [...d, copy])
+    setSelectedId(copy.id)
+  }
+
+  const renameId = (from: string, to: string) => {
+    setDraft((d) => d.map((m) => (m.id === from ? { ...m, id: to } : m)))
+    setSelectedId(to)
+  }
+
   const removeNode = (id: string) => {
     const target = draft.find((m) => m.id === id)
     if (!target) return
@@ -60,6 +90,10 @@ export default function EditorPanel({ moments, onSaved, onClose }: Props) {
   }
 
   const save = async () => {
+    if (errors.length > 0) {
+      notify({ kind: 'err', text: `先修正：${errors[0]}${errors.length > 1 ? `（共 ${errors.length} 处）` : ''}` })
+      return
+    }
     notify({ kind: 'busy', text: '正在写入 moments.json …' })
     try {
       await saveMomentsToDisk(draft)
@@ -133,6 +167,15 @@ export default function EditorPanel({ moments, onSaved, onClose }: Props) {
               <button
                 onClick={(e) => {
                   e.stopPropagation()
+                  dupNode(m.id)
+                }}
+                className="shrink-0 text-[11px] text-ink-soft/0 transition-colors group-hover:text-ink-soft/60 hover:!text-ink"
+              >
+                复制
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation()
                   removeNode(m.id)
                 }}
                 className="shrink-0 text-[11px] text-red-800/0 transition-colors group-hover:text-red-800/60 hover:!text-red-800"
@@ -145,7 +188,14 @@ export default function EditorPanel({ moments, onSaved, onClose }: Props) {
 
         {selected ? (
           <div className="px-4">
-            <p className="mt-3 text-[11px] text-ink-soft">id：{selected.id}</p>
+            <label className="mt-3 block text-[11px] text-ink-soft">
+              id（稳定唯一，保存前校验重复）
+              <input
+                className="mt-1 w-full rounded-md border border-thread bg-white/80 px-2.5 py-1.5 font-mono text-xs outline-none focus:border-ink-soft"
+                value={selected.id}
+                onChange={(e) => renameId(selected.id, e.target.value)}
+              />
+            </label>
             <MomentForm value={selected} onChange={update} />
           </div>
         ) : (
