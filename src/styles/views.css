@@ -435,3 +435,122 @@
   border-top: none;
 }
 
+
+/* ============================================================
+   第 11 轮 · 多页：节点独立页 / 关于页
+   ============================================================ */
+
+.moment-page {
+  position: relative;
+  min-height: 100svh;
+  padding: 1.2rem 1rem 4rem;
+  background:
+    radial-gradient(80% 50% at 50% 0%, rgb(168 216 234 / 0.5), transparent 70%),
+    linear-gradient(to bottom, var(--color-lime-sky), var(--color-paper) 42%, var(--color-paper-warm));
+}
+.moment-page__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 46rem;
+  margin: 0 auto 1rem;
+  padding: 0.4rem 0.2rem;
+}
+.moment-page__back {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-soft);
+  border-bottom: 1px solid transparent;
+  transition:
+    color 0.25s var(--ease-silk),
+    border-color 0.25s;
+}
+.moment-page__back:hover {
+  color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+.moment-page__no {
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.moment-page__no i {
+  font-style: normal;
+  opacity: 0.45;
+}
+.moment-page__panel {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  background: var(--color-paper);
+  border: 1px solid rgb(47 58 59 / 0.12);
+  box-shadow: 0 30px 90px -40px rgb(47 58 59 / 0.35);
+  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+}
+/* 独立页里的卡片不再重复外框（与弹层同理） */
+.moment-page__panel .exhibit {
+  box-shadow: none !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  backdrop-filter: none !important;
+}
+.moment-page__panel--empty {
+  margin-top: 16svh;
+  padding: clamp(2rem, 5vw, 3rem);
+  text-align: center;
+}
+.moment-page__share {
+  margin: 1.2rem auto 0;
+  max-width: 46rem;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--color-ink-soft);
+}
+.moment-page__share i {
+  font-style: normal;
+  opacity: 0.45;
+}
+
+/* 关于页 */
+.about-card {
+  padding: 1rem 1.2rem;
+  background: var(--color-paper-warm);
+  border: 1px solid rgb(47 58 59 / 0.1);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.about-card h2 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.about-card p {
+  margin-top: 0.45rem;
+  font-size: 0.83rem;
+  line-height: 1.8;
+  color: var(--color-ink-soft);
+}
+
+/* 页脚星座可点 */
+.footer-star {
+  cursor: pointer;
+}
+.footer-star:hover circle:last-child {
+  filter: brightness(1.25);
+}
+
+/* 详情弹层里的独立页链接 */
+.detail-page-link {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--color-coral);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-coral) 45%, transparent);
+  padding-bottom: 1px;
+}
+.detail-page-link:hover {
+  border-color: var(--color-coral);
+}

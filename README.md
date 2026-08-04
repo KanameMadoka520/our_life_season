@@ -29,13 +29,24 @@ pnpm preview      # 本地预览构建产物
 
 | 配置项 | 值 |
 |--------|----|
-| Build command | `pnpm build`（或 `npm run build`） |
+| Build command | `pnpm install && pnpm build`（或 `npm install && npm run build`） |
 | Build output directory | `dist` |
 | Node 版本（环境变量） | `NODE_VERSION=20` 或以上 |
+| 站点 URL（环境变量） | `VITE_SITE_URL=https://你的项目.pages.dev`（og 标签输出绝对地址） |
 
-本站为**单页应用（无客户端路由）**，无需额外 SPA fallback。
-若将来引入 react-router：在 `public/` 下添加 `_redirects`，内容为
-`/*  /index.html  200` 即可。
+本站使用 react-router 多页路由，`public/_redirects`（`/* /index.html 200`）已随构建进入 dist，
+子路由（`/moments/:id`、`/about` 等）直接打开与刷新均回退到 index.html，不会 404。
+
+完整部署文档（接入方式 / 环境变量 / 分支策略 / 上线检查清单）：
+[docs/部署-Cloudflare-Pages.md](docs/部署-Cloudflare-Pages.md)
+
+---
+
+## 第 11 轮 · 多页路由 + 素材 webp 闭环 + 上线文档
+
+- **react-router 多页**（BrowserRouter）：`/` 主展览（体验不变）、`/moments/:id` 节点独立页（复用 MomentPresenter full + skins，document.title 同步，404 温柔小页，「← 回到时间线」带回原 query）、`/about` 理念短页（摘 PHILOSOPHY 要点，纸面气质）。沉浸时间线「展开记忆 ↗」直达独立页；详情弹层新增「打开独立页 ↗」；页脚星座的星星可点击进节点页；顶栏新增「关于」。`public/_redirects`（`/* /index.html 200`）保证 CF Pages 子路由刷新不 404；`pnpm preview` 实测回退生效
+- **上传自动转 webp**：DEV 上传中间件接 sharp——jpg/png 限 1920 边长转 webp q82，超大 webp 再压，gif 原样保留；回填 `.webp` 路径（e2e：2400px PNG → 1920×1280 webp）
+- **部署文档**：[docs/部署-Cloudflare-Pages.md](docs/部署-Cloudflare-Pages.md)——构建配置、`VITE_SITE_URL`、SPA 回退、分支策略、上线检查清单
 
 ---
 

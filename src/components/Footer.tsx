@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { Moment } from '../types/moment'
 import { getAccent } from '../presentation/accents'
 import type { ViewMode } from '../views/viewMode'
@@ -31,6 +32,7 @@ const NAV: { id: ViewMode; zh: string }[] = [
  * 暖金主链按日期相连，同题材牵青色支链；线收拢落下，贝壳是最后一颗星。
  */
 export default function Footer({ moments, onNavigate }: Props) {
+  const navigate = useNavigate()
   const { stars, goldLinks, cyanLinks } = useMemo(() => {
     const picked = [...moments].sort((a, b) => a.date.localeCompare(b.date)).slice(-10)
     const rnd = mulberry32(20260730)
@@ -106,13 +108,19 @@ export default function Footer({ moments, onNavigate }: Props) {
               opacity="0.65"
             />
           ))}
-          {/* 恒星节点：白环 + 季节色芯（与线上锚点同源） */}
+          {/* 恒星节点：白环 + 季节色芯（与线上锚点同源）；点击开独立页 */}
           {stars.map((s) => (
-            <g key={s.m.id}>
+            <g
+              key={s.m.id}
+              className="footer-star"
+              role="link"
+              aria-label={s.m.title}
+              onClick={() => navigate(`/moments/${s.m.id}`)}
+            >
               <circle cx={s.x} cy={s.y} r={s.r + 4.5} fill="rgb(255 253 247 / 0.14)" />
               <circle cx={s.x} cy={s.y} r={s.r + 2} fill="rgb(255 253 247 / 0.85)" />
               <circle cx={s.x} cy={s.y} r={s.r} fill={s.color}>
-              <title>{s.m.title}</title>
+                <title>{s.m.title}</title>
               </circle>
             </g>
           ))}

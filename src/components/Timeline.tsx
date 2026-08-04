@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { Moment, SeasonTone } from '../types/moment'
 import { SEASON_LABELS } from '../types/moment'
 import WindingThread from '../fx/WindingThread'
-import MomentDetail from '../views/MomentDetail'
 import EmptyState from './EmptyState'
 import MomentCard from './MomentCard'
 
@@ -109,8 +109,7 @@ function planRows(moments: Moment[]): (CardRow | DividerRow)[] {
  */
 export default function Timeline({ moments, filtering, numbers }: Props) {
   const rows = useMemo(() => planRows(moments), [moments])
-  const [openId, setOpenId] = useState<string | null>(null)
-  const open = moments.find((m) => m.id === openId) ?? null
+  const navigate = useNavigate()
 
   if (moments.length === 0) {
     return (
@@ -162,7 +161,7 @@ export default function Timeline({ moments, filtering, numbers }: Props) {
                   rowSize={r.items.length}
                   pos={ci}
                   jitter={jitter}
-                  onOpen={setOpenId}
+                  onOpen={(id) => navigate(`/moments/${id}${window.location.search}`)}
                   revealDelay={`${(index % 3) * 70}ms`}
                 />
               ))}
@@ -170,7 +169,6 @@ export default function Timeline({ moments, filtering, numbers }: Props) {
           ),
         )}
       </div>
-      <MomentDetail moment={open} no={open ? (numbers.get(open.id) ?? 0) : 0} onClose={() => setOpenId(null)} />
       {/* 线的尽头：一颗小结（移动端） */}
       <div aria-hidden="true" className="absolute bottom-6 left-[13px] h-px w-8 -translate-x-1/2 bg-thread sm:hidden" />
       {filtering && (

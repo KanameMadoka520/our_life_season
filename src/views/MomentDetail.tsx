@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
 import type { Moment } from '../types/moment'
 import MomentPresenter from '../presentation/MomentPresenter'
 import { padNo } from './viewMode'
@@ -37,9 +38,14 @@ export default function MomentDetail({ moment, no, onClose }: Props) {
           <span className="detail-no">
             No.{padNo(no)} <i>//</i> MEMORY
           </span>
-          <button className="detail-close" onClick={onClose} aria-label="关闭详情">
-            ✕
-          </button>
+          <span className="flex items-center gap-3">
+            <Link to={`/moments/${moment.id}`} className="detail-page-link" onClick={onClose}>
+              打开独立页 ↗
+            </Link>
+            <button className="detail-close" onClick={onClose} aria-label="关闭详情">
+              ✕
+            </button>
+          </span>
         </header>
         <div className="detail-body">
           <MomentPresenter moment={moment} />

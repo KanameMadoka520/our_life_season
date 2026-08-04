@@ -55,7 +55,7 @@ function editorApi(): Plugin {
         })
       })
 
-      /* ---- 图片上传：只写 public/photos/user/ ---- */
+      /* ---- 图片上传：只写 public/photos/user/；jpg/png 自动转 webp ---- */
       const EXT_OK: Record<string, string> = {
         '.jpg': 'image/jpeg',
         '.jpeg': 'image/jpeg',
@@ -80,25 +80,39 @@ function editorApi(): Plugin {
             res.setHeader('content-type', 'application/json')
             res.end(JSON.stringify({ ok: false, error: msg }))
           }
-          try {
-            const { name, dataBase64 } = JSON.parse(body) as { name?: string; dataBase64?: string }
-            if (!name || !dataBase64) throw new Error('缺 name / dataBase64')
-            const ext = path.extname(name).toLowerCase()
-            if (!EXT_OK[ext]) throw new Error(`只支持图片：${Object.keys(EXT_OK).join(' / ')}`)
-            const buf = Buffer.from(dataBase64, 'base64')
-            if (buf.length > 5 * 1024 * 1024) throw new Error('图片超过 5MB')
-            if (buf.length < 24) throw new Error('文件内容异常')
-            // 文件名：时间戳 + 短 hash + 白名单扩展名（杜绝路径穿越）
-            const hash = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 8)
-            const fname = `${Date.now().toString(36)}-${hash}${ext}`
-            const dir = path.resolve(server.config.root, 'public/photos/user')
-            fs.mkdirSync(dir, { recursive: true })
-            fs.writeFileSync(path.join(dir, fname), buf)
-            res.setHeader('content-type', 'application/json')
-            res.end(JSON.stringify({ ok: true, path: `/photos/user/${fname}`, bytes: buf.length }))
-          } catch (err) {
-            fail(String(err instanceof Error ? err.message : err))
-          }
+          void (async () => {
+            try {
+              const { name, dataBase64 } = JSON.parse(body) as { name?: string; dataBase64?: string }
+              if (!name || !dataBase64) throw new Error('缺 name / dataBase64')
+              const ext = path.extname(name).toLowerCase()
+              if (!EXT_OK[ext]) throw new Error(`只支持图片：${Object.keys(EXT_OK).join(' / ')}`)
+              let buf = Buffer.from(dataBase64, 'base64')
+              if (buf.length > 5 * 1024 * 1024) throw new Error('图片超过 5MB')
+              if (buf.length < 24) throw new Error('文件内容异常')
+
+              // jpg/png 统一转 webp（限 1920 边长，q82）；gif 保留动画原样；已较小的 webp 原样
+              let outExt = ext
+              if (ext !== '.gif' && ext !== '.webp') {
+                const sharp = (await import('sharp')).default
+                buf = await sharp(buf).rotate().resize({ width: 1920, height: 1920, fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer()
+                outExt = '.webp'
+              } else if (ext === '.webp' && buf.length > 400 * 1024) {
+                const sharp = (await import('sharp')).default
+                buf = await sharp(buf).rotate().resize({ width: 1920, height: 1920, fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer()
+              }
+
+              // 文件名：时间戳 + 短 hash + 白名单扩展名（杜绝路径穿越）
+              const hash = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 8)
+              const fname = `${Date.now().toString(36)}-${hash}${outExt}`
+              const dir = path.resolve(server.config.root, 'public/photos/user')
+              fs.mkdirSync(dir, { recursive: true })
+              fs.writeFileSync(path.join(dir, fname), buf)
+              res.setHeader('content-type', 'application/json')
+              res.end(JSON.stringify({ ok: true, path: `/photos/user/${fname}`, bytes: buf.length }))
+            } catch (err) {
+              fail(String(err instanceof Error ? err.message : err))
+            }
+          })()
         })
       })
     },
